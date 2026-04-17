@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://klmnnus71kay"]
+
+[ext_resource type="PackedScene" uid="uid://bf6i4yl05rqly" path="res://scenes/player.tscn" id="1_nnsk1"]
+[ext_resource type="PackedScene" uid="uid://dw2xdqaldj8kl" path="res://scenes/floor.tscn" id="2_rwgxs"]
+
+[node name="World" type="Node2D" unique_id=235703777]
+
+[node name="Player" parent="." unique_id=787759944 instance=ExtResource("1_nnsk1")]
+position = Vector2(1, -102)
+
+[node name="Floor" parent="." unique_id=2005686093 instance=ExtResource("2_rwgxs")]
+position = Vector2(-150, 0)
