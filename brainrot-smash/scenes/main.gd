@@ -10,9 +10,11 @@ func _ready() -> void:
 		var player_inst = player_escene.instantiate()
 		var player_data = Game.players[i]
 		players.add_child(player_inst,true)
+		
 		var spawn_point = spawn_points.get_child(i)
+	
 		player_inst.global_position = spawn_point.global_position
-		player_inst.setup
+		player_inst.setup(player_data)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:

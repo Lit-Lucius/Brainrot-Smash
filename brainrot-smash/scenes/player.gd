@@ -1,10 +1,18 @@
 extends CharacterBody2D
 class_name Player # <--- ESTO lo convierte en una clase global
 
-const SPEED = 300.0
-const JUMP_VELOCITY = -400.0
+@export var SPEED: int = 300
+@export var JUMP_VELOCITY: float = -400.0
+@onready var label: Label = $Label
 
 func _physics_process(delta: float) -> void:
+	
+	if not is_multiplayer_authority():
+		return
+	#test
+	if  Input.is_action_just_pressed("test"):
+		test()
+		
 	# 1. Gravedad: Si no estás en el suelo, caes
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -24,5 +32,20 @@ func _physics_process(delta: float) -> void:
 	# 4. LA MAGIA: Mueve el cuerpo y maneja las colisiones
 	move_and_slide()
 	
-func _setup(data: Statics.PlayerData) -> void:
+	send_position.rpc(global_position)
+	
+func setup(data: Statics.PlayerData) -> void:
 	name = str(data.id)
+	label.text = data.name
+	set_multiplayer_authority(data.id,false)
+
+@rpc("any_peer")
+func test() -> void:
+	Debug.log("test")
+
+@rpc("authority", "call_remote", "unreliable_ordered")
+func send_position(pos: Vector2) -> void:
+	global_position = pos
+	
+	
+	

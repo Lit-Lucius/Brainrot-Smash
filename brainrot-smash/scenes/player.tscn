@@ -15,4 +15,11 @@ texture = ExtResource("2_qhqgy")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1567716938]
 shape = SubResource("RectangleShape2D_dqkch")
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=1243297408]
+[node name="Label" type="Label" parent="." unique_id=909444657]
+offset_left = -37.0
+offset_top = -88.0
+offset_right = 39.0
+offset_bottom = -65.0
+text = "name"
+horizontal_alignment = 1
+metadata/_edit_use_anchors_ = true
