@@ -11,10 +11,10 @@ player_escene = ExtResource("2_sugp2")
 [node name="SpawnPoints" type="Node2D" parent="." unique_id=904514258]
 
 [node name="Marker2D" type="Marker2D" parent="SpawnPoints" unique_id=229062773]
-position = Vector2(469, -429)
+position = Vector2(265, -178)
 
 [node name="Marker2D2" type="Marker2D" parent="SpawnPoints" unique_id=1796079473]
-position = Vector2(798, -427)
+position = Vector2(851, -185)
 
 [node name="Players" type="Node2D" parent="." unique_id=1560209638]
 
@@ -22,4 +22,4 @@ position = Vector2(798, -427)
 position = Vector2(-66, 89)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=831371275]
-position = Vector2(600, -11)
+position = Vector2(556, 14)

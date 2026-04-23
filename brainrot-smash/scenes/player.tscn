@@ -6,6 +6,11 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dqkch"]
 size = Vector2(128, 128)
 
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_g2els"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+
 [node name="Player" type="CharacterBody2D" unique_id=787759944]
 script = ExtResource("1_g2els")
 
@@ -23,3 +28,6 @@ offset_bottom = -65.0
 text = "name"
 horizontal_alignment = 1
 metadata/_edit_use_anchors_ = true
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=2124439502]
+replication_config = SubResource("SceneReplicationConfig_g2els")

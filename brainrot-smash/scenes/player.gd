@@ -4,6 +4,7 @@ class_name Player # <--- ESTO lo convierte en una clase global
 @export var SPEED: int = 300
 @export var JUMP_VELOCITY: float = -400.0
 @onready var label: Label = $Label
+@onready var multiplayer_synchronizer: MultiplayerSynchronizer = $MultiplayerSynchronizer
 
 func _physics_process(delta: float) -> void:
 	
@@ -32,12 +33,13 @@ func _physics_process(delta: float) -> void:
 	# 4. LA MAGIA: Mueve el cuerpo y maneja las colisiones
 	move_and_slide()
 	
-	send_position.rpc(global_position)
+	# send_position.rpc(global_position)
 	
 func setup(data: Statics.PlayerData) -> void:
 	name = str(data.id)
 	label.text = data.name
 	set_multiplayer_authority(data.id,false)
+	multiplayer_synchronizer.set_multiplayer_authority(data.id,false)
 
 @rpc("any_peer")
 func test() -> void:

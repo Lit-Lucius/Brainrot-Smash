@@ -6,6 +6,9 @@ extends Node2D
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if Game.players.is_empty():
+		Game.players.append(Statics.PlayerData.new(1, "Player_1"))
+		Game.players.append(Statics.PlayerData.new(2, "Dummy_2")) # Un segundo "muñeco"
 	for i in Game.players.size():
 		var player_inst = player_escene.instantiate()
 		var player_data = Game.players[i]
