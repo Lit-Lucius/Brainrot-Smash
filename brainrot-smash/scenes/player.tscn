@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://bf6i4yl05rqly"]
 
 [ext_resource type="Script" uid="uid://cusb2nprdj5tl" path="res://scenes/player.gd" id="1_g2els"]
+[ext_resource type="PackedScene" uid="uid://c6ct3m0ujhdwn" path="res://scenes/bullet.tscn" id="2_dqkch"]
 [ext_resource type="Texture2D" uid="uid://3jngmxxm4wds" path="res://icon.svg" id="2_qhqgy"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_dqkch"]
@@ -13,6 +14,7 @@ properties/0/replication_mode = 1
 
 [node name="Player" type="CharacterBody2D" unique_id=787759944]
 script = ExtResource("1_g2els")
+bullet_escene = ExtResource("2_dqkch")
 
 [node name="Icon" type="Sprite2D" parent="." unique_id=1591380935]
 texture = ExtResource("2_qhqgy")
@@ -22,12 +24,25 @@ shape = SubResource("RectangleShape2D_dqkch")
 
 [node name="Label" type="Label" parent="." unique_id=909444657]
 offset_left = -37.0
-offset_top = -88.0
+offset_top = -116.0
 offset_right = 39.0
-offset_bottom = -65.0
+offset_bottom = -93.0
 text = "name"
 horizontal_alignment = 1
 metadata/_edit_use_anchors_ = true
 
 [node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="." unique_id=2124439502]
 replication_config = SubResource("SceneReplicationConfig_g2els")
+
+[node name="BulletRightMarker" type="Marker2D" parent="." unique_id=670568651]
+position = Vector2(76, 0)
+
+[node name="BulletLeftMarker" type="Marker2D" parent="." unique_id=190933036]
+position = Vector2(-76, 0)
+
+[node name="HealthBar" type="ProgressBar" parent="." unique_id=538936812]
+offset_left = -64.0
+offset_top = -92.0
+offset_right = 64.0
+offset_bottom = -65.0
+value = 100.0

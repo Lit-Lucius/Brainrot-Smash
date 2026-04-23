@@ -23,3 +23,10 @@ position = Vector2(-66, 89)
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=831371275]
 position = Vector2(556, 14)
+
+[node name="BulletSpawn" type="MultiplayerSpawner" parent="." unique_id=1057618369]
+_spawnable_scenes = PackedStringArray("uid://c6ct3m0ujhdwn")
+spawn_path = NodePath(".")
+
+[node name="Respawn" type="Marker2D" parent="." unique_id=210798258]
+position = Vector2(573, -115)

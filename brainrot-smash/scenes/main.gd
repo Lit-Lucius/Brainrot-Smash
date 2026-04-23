@@ -10,12 +10,18 @@ func _ready() -> void:
 		Game.players.append(Statics.PlayerData.new(1, "Player_1"))
 		Game.players.append(Statics.PlayerData.new(2, "Dummy_2")) # Un segundo "muñeco"
 	for i in Game.players.size():
-		var player_inst = player_escene.instantiate()
 		var player_data = Game.players[i]
-		players.add_child(player_inst,true)
+		var player_inst = player_escene.instantiate()    
+		# IMPORTANTE: El nombre debe ser el ID para que ambas ventanas
+		# reconozcan que están hablando del mismo objeto.
+		player_inst.name = str(player_data.id)
+		players.add_child(player_inst, true)
 		
+		# ¡ESTA LÍNEA ES VITAL!  
+		# Sin esto, el Synchronizer no sabe quién manda.
+		player_inst.set_multiplayer_authority(player_data.id)
+
 		var spawn_point = spawn_points.get_child(i)
-	
 		player_inst.global_position = spawn_point.global_position
 		player_inst.setup(player_data)
 
