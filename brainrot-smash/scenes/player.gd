@@ -38,6 +38,13 @@ func _physics_process(delta: float) -> void:
 	# 2. Salto: Solo si presionas la tecla y estás tocando el piso
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
+		
+	# DETECCIÓN DE ATAQUES
+	if Input.is_action_just_pressed("attack_normal"):
+		check_attack_direction("normal")
+		
+	if Input.is_action_just_pressed("attack_special"):
+		check_attack_direction("special")
 
 	var direction := Input.get_axis("move_left", "move_right")
 	if direction:
@@ -139,3 +146,28 @@ func respawn(pos: Vector2):
 	if healthbar:
 		healthbar.value = 100
 	health = 100
+	
+func check_attack_direction(type: String):
+	var eje_h := Input.get_axis("move_left", "move_right")
+	var eje_v := Input.get_axis("jump", "bend")
+
+	var dir_label := "neutral"
+
+	# Prioridad: Arriba/Abajo suelen mandar en Smash
+	if eje_v < -0.5:
+		dir_label = "arriba"
+	elif eje_v > 0.5:
+		dir_label = "abajo"
+	elif abs(eje_h) > 0.5:
+		dir_label = "lateral"
+	
+	# Llamamos al RPC para que todos vean el print (o la animación mañana)
+	send_attack_rpc.rpc(type, dir_label)
+
+@rpc("any_peer", "call_local", "reliable")
+func send_attack_rpc(type: String, dir: String):
+	# Esto lo verán todos en la consola
+	Debug.log("Jugador " + name + " ejecuta: " + type + " " + dir)
+
+	# Mañana aquí harás: 
+	# animation_player.play(type + "_" + dir)
