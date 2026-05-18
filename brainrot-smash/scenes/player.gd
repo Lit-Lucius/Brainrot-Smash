@@ -4,12 +4,13 @@ class_name Player # <--- ESTO lo convierte en una clase global
 # --- VARIABLES DE NODOS VISUALES ---
 @onready var sprite: Sprite2D = $Sprite2D 
 @onready var anim_player: AnimationPlayer = $AnimationPlayer
+var _last_position: Vector2 = Vector2.ZERO
 
 # --- VARIABLES DE ESTADO Y ANIMACIÓN ---
 var is_attacking: bool = false
 var was_in_air: bool = false # Para detectar el momento exacto del aterrizaje (Land)
 
-var facing: int = 1 # Por defecto mira a la derecha
+@export var facing: int = 1 # Por defecto mira a la derecha
 var spawn_position: Vector2 # Variable nueva
 @export var SPEED: int = 300
 @export var JUMP_VELOCITY: float = -800.0
@@ -32,41 +33,64 @@ func _ready() -> void:
 	pass
 
 func _physics_process(delta: float) -> void:
-	# 1. Gravedad: Se procesa para TODOS los clientes para evitar desincronías físicas
+	# --- SECCIÓN A: LÓGICA PARA EL RIVAL (CLON REMOTO) ---
+	if not is_multiplayer_authority():
+		# 1. Calculamos el movimiento real basado en los cambios de posición de red
+		var current_pos := global_position
+		
+		# Usamos un lerp (suavizado) para que la velocidad vertical no dé saltos caóticos
+		var raw_velocity = (current_pos - _last_position) / delta
+		velocity.x = raw_velocity.x
+		velocity.y = lerp(velocity.y, raw_velocity.y, 0.5) # Evita el parpadeo en saltos
+		
+		_last_position = current_pos
+		
+		# 2. Ejecutamos las animaciones del rival de inmediato
+		update_animations()
+		return # Cortamos aquí. El rival NO debe aplicar gravedad manual ni leer inputs locales.
+
+	# --- SECCIÓN B: LÓGICA PARA TU PERSONAJE REAL (CONTROLABLE) ---
+	_last_position = global_position # Guardamos la posición actual para el frame siguiente
+	
+	# 1. Gravedad: Solo la aplica el dueño local (el move_and_slide se encarga de frenarla)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# --- CONTROL LOCAL (INPUTS) ---
-	if is_multiplayer_authority():
-		if Input.is_action_just_pressed("test"):
-			test()
-			
-		# Salto: Solo si presionas la tecla y estás tocando el piso
-		if Input.is_action_just_pressed("jump") and is_on_floor():
-			velocity.y = JUMP_VELOCITY
-			
-		# DETECCIÓN DE ATAQUES
-		if Input.is_action_just_pressed("attack_normal"):
-			check_attack_direction("normal")
-			
-		if Input.is_action_just_pressed("attack_special"):
-			check_attack_direction("special")
+	# 2. Control e Inputs Locales
+	if Input.is_action_just_pressed("test"):
+		test()
+		
+	# Salto: Al saltar, ponemos explícitamente was_in_air en true para preparar el Land posterior
+	if Input.is_action_just_pressed("jump") and is_on_floor():
+		velocity.y = JUMP_VELOCITY
+		was_in_air = true 
+		
+	# Detección de Ataques
+	if Input.is_action_just_pressed("attack_normal"):
+		check_attack_direction("normal")
+		
+	if Input.is_action_just_pressed("attack_special"):
+		check_attack_direction("special")
 
-		var direction := Input.get_axis("move_left", "move_right")
-		if direction:
-			velocity.x = direction * SPEED
-			facing = 1 if direction > 0 else -1
-		else:
-			velocity.x = move_toward(velocity.x, 0, SPEED)
+	# Movimiento Horizontal
+	var direction := Input.get_axis("move_left", "move_right")
+	if direction:
+		velocity.x = direction * SPEED
+		facing = 1 if direction > 0 else -1
+	else:
+		velocity.x = move_toward(velocity.x, 0, SPEED)
 
-		move_and_slide()
-	
-		if Input.is_action_just_pressed("fire"):
-			fire.rpc_id(1, facing)
-	
-	# --- ACTUALIZACIÓN VISUAL (Para todos los clientes) ---
+	# Aplicamos el movimiento físico en el mundo
+	move_and_slide()
+
+	if Input.is_action_just_pressed("fire"):
+		fire.rpc_id(1, facing)
+		
+	# 3. Actualizamos tus propias animaciones locales
 	update_animations()
 
+# NOTA: Recomiendo quitarle el @rpc si lo estabas llamando en cada frame, 
+# ya que el MultiplayerSynchronizer se encarga de enviar los datos de física de fondo.
 func update_animations() -> void:
 	# Si los nodos visuales no están listos o no existen, salimos para evitar crashes
 	if not sprite or not anim_player:
@@ -79,34 +103,49 @@ func update_animations() -> void:
 	if is_attacking:
 		return
 
+	# --- AJUSTE DE TOLERANCIA DE AIRE PARA MULTIJUGADOR ---
+	# Reducimos el margen vertical a 0.1 para que solo se considere "en el suelo" 
+	# si verticalmente está ABSOLUTAMENTE quieto. Así evitamos que confunda la cúspide del salto con el suelo.
+	var en_el_suelo: bool = abs(velocity.y) <= 0.1
+
 	# PRIORIDAD 2: El Aterrizaje (Land)
-	# Si tocamos el suelo en este frame pero en el frame anterior estábamos en el aire
-	if is_on_floor() and was_in_air:
+	if en_el_suelo and was_in_air:
 		was_in_air = false
-		is_attacking = true # Usamos temporalmente el bloqueo para que se muestre la animación
+		is_attacking = true 
 		play_if_exists("Land")
-		await anim_player.animation_finished
+		
+		if anim_player and anim_player.has_animation("Land"):
+			await anim_player.animation_finished
+		else:
+			await get_tree().create_timer(0.15).timeout 
+			
 		is_attacking = false
-		return # Cortamos aquí para que no salte inmediatamente a Idle/Run
+		return 
 
 	# PRIORIDAD 3: Lógica de Aire (Jump / Fall)
-	if not is_on_floor():
-		was_in_air = true # Registramos que está volando/cayendo
-		if velocity.y < 0:
+	if not en_el_suelo:
+		was_in_air = true 
+		# Si la velocidad es negativa significativa, está subiendo (Jump)
+		if velocity.y < -10.0: 
 			play_if_exists("Jump")
-		else:
+		# Si la velocidad es positiva (va hacia abajo), está cayendo (Fall)
+		elif velocity.y > 10.0:
 			play_if_exists("Fall")
 	
 	# PRIORIDAD 4: Lógica de Suelo (Run / Idle)
 	else:
 		was_in_air = false
-		if abs(velocity.x) > 0.1:
+		if abs(velocity.x) > 10.0:
 			play_if_exists("Run")
 		else:
 			play_if_exists("Idle")
 
 # Función segura para reproducir animaciones que valida si existen en el hijo
 func play_if_exists(anim_name: String) -> void:
+	# Si el nodo aún no carga o no existe (común en el servidor headless), salimos pacíficamente
+	if anim_player == null:
+		return
+		
 	if anim_player.has_animation(anim_name):
 		if anim_player.current_animation != anim_name:
 			anim_player.play(anim_name)
@@ -196,10 +235,15 @@ func send_attack_rpc(type: String, dir: String):
 	Debug.log("Jugador " + name + " ejecuta: " + type + " " + dir)
 	
 	is_attacking = true
-	var anim_to_play = type + "_" + dir
-	play_if_exists(anim_to_play)
+	var anim_to_play = "AtaqueBaseLateral"
+	play_if_exists("AtaqueBaseLateral")
 	
-	if anim_player.has_animation(anim_to_play):
+	# Si el nodo existe y tiene la animación, esperamos a que termine
+	if anim_player != null and anim_player.has_animation(anim_to_play):
 		await anim_player.animation_finished
+	else:
+		# RESPALDO (Especialmente para el Servidor): Esperamos un tiempo fijo (ej: 0.4 segundos)
+		# para que el personaje no se quede trabado en "is_attacking = true" para siempre.
+		await get_tree().create_timer(0.4).timeout
 	
 	is_attacking = false
