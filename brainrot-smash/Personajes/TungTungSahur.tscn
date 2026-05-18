@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://b70vs3y184i61"]
 
+[ext_resource type="Script" uid="uid://oggr7jjexayv" path="res://Personajes/tung_tung_sahur.gd" id="1_6nciy"]
 [ext_resource type="Texture2D" uid="uid://cigm5puw2fpdl" path="res://Character Sprites/Tung Tung Sahur/TTS Idle.png" id="1_v44y4"]
 [ext_resource type="Texture2D" uid="uid://dn72yjfv6ap3k" path="res://Character Sprites/Tung Tung Sahur/TTS Attack.png" id="2_6nciy"]
 [ext_resource type="Texture2D" uid="uid://bllvoalwdcdhu" path="res://Character Sprites/Tung Tung Sahur/TTS Jump.png" id="3_afmm3"]
@@ -386,6 +387,10 @@ _data = {
 }
 
 [node name="Node2D" type="CharacterBody2D" unique_id=706657829]
+script = ExtResource("1_6nciy")
+SPEED = null
+JUMP_VELOCITY = null
+health = null
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2057773209]
 texture = ExtResource("1_v44y4")

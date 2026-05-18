@@ -1,12 +1,20 @@
 extends CharacterBody2D
 class_name Player # <--- ESTO lo convierte en una clase global
 
+# --- VARIABLES DE NODOS VISUALES ---
+@onready var sprite: Sprite2D = $Sprite2D 
+@onready var anim_player: AnimationPlayer = $AnimationPlayer
+
+# --- VARIABLES DE ESTADO Y ANIMACIÓN ---
+var is_attacking: bool = false
+var was_in_air: bool = false # Para detectar el momento exacto del aterrizaje (Land)
+
 var facing: int = 1 # Por defecto mira a la derecha
 var spawn_position: Vector2 # Variable nueva
 @export var SPEED: int = 300
 @export var JUMP_VELOCITY: float = -800.0
 @export var bullet_escene: PackedScene 
-# En la parte superior con las otras variables
+
 @export var health: int = 100:
 	set(value):
 		health = value
@@ -24,48 +32,85 @@ func _ready() -> void:
 	pass
 
 func _physics_process(delta: float) -> void:
-	
-	if not is_multiplayer_authority():
-		return
-	#test
-	if  Input.is_action_just_pressed("test"):
-		test()
-		
-	# 1. Gravedad: Si no estás en el suelo, caes
+	# 1. Gravedad: Se procesa para TODOS los clientes para evitar desincronías físicas
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# 2. Salto: Solo si presionas la tecla y estás tocando el piso
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
-		
-	# DETECCIÓN DE ATAQUES
-	if Input.is_action_just_pressed("attack_normal"):
-		check_attack_direction("normal")
-		
-	if Input.is_action_just_pressed("attack_special"):
-		check_attack_direction("special")
+	# --- CONTROL LOCAL (INPUTS) ---
+	if is_multiplayer_authority():
+		if Input.is_action_just_pressed("test"):
+			test()
+			
+		# Salto: Solo si presionas la tecla y estás tocando el piso
+		if Input.is_action_just_pressed("jump") and is_on_floor():
+			velocity.y = JUMP_VELOCITY
+			
+		# DETECCIÓN DE ATAQUES
+		if Input.is_action_just_pressed("attack_normal"):
+			check_attack_direction("normal")
+			
+		if Input.is_action_just_pressed("attack_special"):
+			check_attack_direction("special")
 
-	var direction := Input.get_axis("move_left", "move_right")
-	if direction:
-		velocity.x = direction * SPEED
-		# ACTUALIZAMOS HACIA DÓNDE MIRA
-		facing = 1 if direction > 0 else -1
+		var direction := Input.get_axis("move_left", "move_right")
+		if direction:
+			velocity.x = direction * SPEED
+			facing = 1 if direction > 0 else -1
+		else:
+			velocity.x = move_toward(velocity.x, 0, SPEED)
 
-		# Opcional: Voltear visualmente al personaje (Sprite o Icon)
-		# $Icon.flip_h = direction < 0 
+		move_and_slide()
+	
+		if Input.is_action_just_pressed("fire"):
+			fire.rpc_id(1, facing)
+	
+	# --- ACTUALIZACIÓN VISUAL (Para todos los clientes) ---
+	update_animations()
+
+func update_animations() -> void:
+	# Si los nodos visuales no están listos o no existen, salimos para evitar crashes
+	if not sprite or not anim_player:
+		return
+
+	# Volteado horizontal basado en la dirección donde mira
+	sprite.flip_h = (facing == -1)
+
+	# PRIORIDAD 1: Si está atacando, el ataque manda. No interrumpimos.
+	if is_attacking:
+		return
+
+	# PRIORIDAD 2: El Aterrizaje (Land)
+	# Si tocamos el suelo en este frame pero en el frame anterior estábamos en el aire
+	if is_on_floor() and was_in_air:
+		was_in_air = false
+		is_attacking = true # Usamos temporalmente el bloqueo para que se muestre la animación
+		play_if_exists("Land")
+		await anim_player.animation_finished
+		is_attacking = false
+		return # Cortamos aquí para que no salte inmediatamente a Idle/Run
+
+	# PRIORIDAD 3: Lógica de Aire (Jump / Fall)
+	if not is_on_floor():
+		was_in_air = true # Registramos que está volando/cayendo
+		if velocity.y < 0:
+			play_if_exists("Jump")
+		else:
+			play_if_exists("Fall")
+	
+	# PRIORIDAD 4: Lógica de Suelo (Run / Idle)
 	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED)
+		was_in_air = false
+		if abs(velocity.x) > 0.1:
+			play_if_exists("Run")
+		else:
+			play_if_exists("Idle")
 
-	# 4. LA MAGIA: Mueve el cuerpo y maneja las colisiones
-	move_and_slide()
-	
-	# En el _physics_process, cuando presionas disparar:
-	if Input.is_action_just_pressed("fire"):
-		fire.rpc_id(1, facing) # Enviamos nuestra dirección al servidor
-	
-	# send_position.rpc(global_position)
-	
+# Función segura para reproducir animaciones que valida si existen en el hijo
+func play_if_exists(anim_name: String) -> void:
+	if anim_player.has_animation(anim_name):
+		if anim_player.current_animation != anim_name:
+			anim_player.play(anim_name)
+
 func setup(data: Statics.PlayerData) -> void:
 	name = str(data.id)
 	label.text = data.name
@@ -91,13 +136,12 @@ func fire(dir: int) -> void:
 
 	var bullet_inst = bullet_escene.instantiate()
 	
-	# ELEGIMOS EL MARKER SEGÚN LA DIRECCIÓN
 	if dir > 0:
 		bullet_inst.global_position = bullet_right_marker.global_position
 		bullet_inst.rotation = 0
 	else:
 		bullet_inst.global_position = bullet_left_marker.global_position
-		bullet_inst.rotation = PI # 180 grados para que mire a la izquierda
+		bullet_inst.rotation = PI
 	
 	get_tree().root.find_child("BulletSpawn", true, false).add_child(bullet_inst, true)
 	
@@ -106,43 +150,28 @@ func receive_damage(amount: int):
 		return
 		
 	health -= amount
-	# El servidor le avisa a TODO EL MUNDO (incluido él mismo) la nueva vida
 	update_health_ui.rpc(health)
 	
 	if health <= 0:
 		die()
 
-# Cambiamos "authority" por "any_peer"
 @rpc("any_peer", "call_local", "reliable")
 func update_health_ui(new_health: int):
-	# ¡SEGURIDAD IMPORTANTE! 
-	# Solo aceptamos el cambio si el que envió el RPC es el Servidor (ID 1)
 	if multiplayer.get_remote_sender_id() != 1 and not multiplayer.is_server():
 		return
-		
 	health = new_health
-	# Esto activará el 'set(value)' de tu variable health y actualizará la barra
 
 func die():
-	# Solo el servidor decide quién muere
 	if not multiplayer.is_server():
 		return
-		
 	print(name, " ha muerto")
-	
-	# Restauramos la vida internamente en el servidor
 	health = 100
-	
-	# Mandamos un RPC para que todos vean al jugador volver a su sitio
-	# y que la barrita de vida se resetee en todas las pantallas
 	respawn.rpc(spawn_position)
 
 @rpc("any_peer", "call_local", "reliable")
 func respawn(pos: Vector2):
 	global_position = pos
-	# Resetear la velocidad para que no aparezca "volando" si murió cayendo
 	velocity = Vector2.ZERO 
-	# Actualizar la UI localmente
 	if healthbar:
 		healthbar.value = 100
 	health = 100
@@ -153,7 +182,6 @@ func check_attack_direction(type: String):
 
 	var dir_label := "neutral"
 
-	# Prioridad: Arriba/Abajo suelen mandar en Smash
 	if eje_v < -0.5:
 		dir_label = "arriba"
 	elif eje_v > 0.5:
@@ -161,13 +189,17 @@ func check_attack_direction(type: String):
 	elif abs(eje_h) > 0.5:
 		dir_label = "lateral"
 	
-	# Llamamos al RPC para que todos vean el print (o la animación mañana)
 	send_attack_rpc.rpc(type, dir_label)
 
 @rpc("any_peer", "call_local", "reliable")
 func send_attack_rpc(type: String, dir: String):
-	# Esto lo verán todos en la consola
 	Debug.log("Jugador " + name + " ejecuta: " + type + " " + dir)
-
-	# Mañana aquí harás: 
-	# animation_player.play(type + "_" + dir)
+	
+	is_attacking = true
+	var anim_to_play = type + "_" + dir
+	play_if_exists(anim_to_play)
+	
+	if anim_player.has_animation(anim_to_play):
+		await anim_player.animation_finished
+	
+	is_attacking = false
