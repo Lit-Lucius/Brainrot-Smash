@@ -3,7 +3,9 @@ extends Node2D
 @export var player_escene: PackedScene
 @onready var players: Node2D = $Players
 @onready var spawn_points: Node2D = $SpawnPoints
-
+# Referencia opcional a un Label en tu UI de Main para mostrar el mensaje
+# Si no tienes uno, puedes crear un Label dentro de un CanvasLayer en tu escena Main
+@onready var victory_label: Label = $VictoryLabel
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if Game.players.is_empty():
@@ -28,3 +30,44 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
+	
+# Función que llama el servidor cuando alguien se queda con 0 stocks
+func player_eliminated(lost_player_id: String) -> void:
+	if not multiplayer.is_server():
+		return
+		
+	# Buscamos quién es el jugador que queda en pie.
+	# Asumiendo que es un juego de 1v1, si pierde uno, gana el otro.
+	var winner_name: String = "Rival"
+	
+	for child in get_children():
+		if child is Player and child.name != lost_player_id:
+			# Encontró al jugador que no murió; este es el ganador
+			# Si guardaste el nombre real en el label.text del setup, lo usamos:
+			winner_name = child.label.text 
+			break
+			
+	# Enviamos el anuncio de victoria a todos los clientes por RPC
+	show_victory_screen.rpc(winner_name + " GANA LA PARTIDA")
+
+@rpc("any_peer", "call_local", "reliable")
+func show_victory_screen(message: String) -> void:
+	# 1. Mostramos el mensaje en la pantalla de todos
+	if victory_label:
+		victory_label.text = message
+		victory_label.show()
+	else:
+		print("--- " + message + " ---")
+		
+	# 2. Pausamos o detenemos acciones físicas del juego para que nadie se mueva
+	set_physics_process(false)
+	
+	# 3. Esperamos 4 segundos para que se vea el cartel del ganador
+	await get_tree().create_timer(4.0).timeout
+	
+	# 4. LIMPIEZA DE RED MULTIJUGADOR (Crucial para que no de errores al reconectar)
+	if multiplayer.multiplayer_peer:
+		multiplayer.multiplayer_peer.close()
+	
+	# 5. Volvemos al lobby usando tu ruta real: res://lobby/lobby_screen.tscn
+	get_tree().change_scene_to_file("res://lobby/lobby_screen.tscn")
