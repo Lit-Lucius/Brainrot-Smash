@@ -158,6 +158,14 @@ func setup(data: Statics.PlayerData) -> void:
 	set_multiplayer_authority(data.id)
 	multiplayer_synchronizer.set_multiplayer_authority(data.id)
 	spawn_position = global_position
+	
+	# ---> MODIFICA ESTA PARTE:
+	# En vez de empezar con el export por defecto, leemos lo que configuró el Host
+	if "match_stocks" in Game:
+		stocks = Game.match_stocks
+	else:
+		stocks = 3 # Respaldo por si acaso
+		
 	update_stocks_ui()
 	
 @rpc("any_peer")
