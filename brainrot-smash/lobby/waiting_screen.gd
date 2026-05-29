@@ -42,6 +42,9 @@ func _ready() -> void:
 		role_button.text = Statics.get_role_name(role)
 		if role == Statics.Role.NONE:
 			role_button.text = "Role?"
+			
+	Game.reset_votes() 
+	_update_ready_button()
 
 
 func _process(_delta: float) -> void:

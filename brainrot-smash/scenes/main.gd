@@ -59,15 +59,20 @@ func show_victory_screen(message: String) -> void:
 	else:
 		print("--- " + message + " ---")
 		
-	# 2. Pausamos o detenemos acciones físicas del juego para que nadie se mueva
+	# 2. Pausamos acciones físicas del juego para evitar el spam de errores de red
 	set_physics_process(false)
 	
 	# 3. Esperamos 4 segundos para que se vea el cartel del ganador
 	await get_tree().create_timer(4.0).timeout
 	
-	# 4. LIMPIEZA DE RED MULTIJUGADOR (Crucial para que no de errores al reconectar)
-	if multiplayer.multiplayer_peer:
-		multiplayer.multiplayer_peer.close()
+	# 4. VOLVER AL WAITING SCREEN JUNTOS (Solo lo ordena el Servidor)
+	if multiplayer.is_server():
+		_regresar_a_sala_espera.rpc()
+
+@rpc("reliable", "call_local")
+func _regresar_a_sala_espera() -> void:
+	# Reactivamos la física antes del cambio para evitar congelamientos futuros
+	set_physics_process(true)
 	
-	# 5. Volvemos al lobby usando tu ruta real: res://lobby/lobby_screen.tscn
-	get_tree().change_scene_to_file("res://lobby/lobby_screen.tscn")
+	# Cambiamos a la pantalla de espera manteniendo la conexión de red intacta
+	get_tree().change_scene_to_file("res://lobby/waiting_screen.tscn")
