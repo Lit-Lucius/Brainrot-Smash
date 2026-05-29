@@ -32,22 +32,20 @@ func _process(delta: float) -> void:
 	pass
 	
 # Función que llama el servidor cuando alguien se queda con 0 stocks
+# Función que llama el servidor cuando alguien se queda con 0 stocks
 func player_eliminated(lost_player_id: String) -> void:
 	if not multiplayer.is_server():
 		return
 		
-	# Buscamos quién es el jugador que queda en pie.
-	# Asumiendo que es un juego de 1v1, si pierde uno, gana el otro.
-	var winner_name: String = "Rival"
+	var winner_name: String = "Alguien"
 	
-	for child in get_children():
-		if child is Player and child.name != lost_player_id:
-			# Encontró al jugador que no murió; este es el ganador
-			# Si guardaste el nombre real en el label.text del setup, lo usamos:
-			winner_name = child.label.text 
+	# Buscamos en la lista oficial de la red quién NO es el que perdió
+	for player_data in Game.players:
+		if str(player_data.id) != lost_player_id:
+			winner_name = player_data.name
 			break
 			
-	# Enviamos el anuncio de victoria a todos los clientes por RPC
+	# Enviamos el anuncio de victoria con el nombre real de tu estructura de datos
 	show_victory_screen.rpc(winner_name + " GANA LA PARTIDA")
 
 @rpc("any_peer", "call_local", "reliable")

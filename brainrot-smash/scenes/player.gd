@@ -213,14 +213,13 @@ func die():
 	if stocks > 0:
 		health = 100
 		update_health_ui.rpc(health)
-		
-		# ---> MODIFICA ESTA LÍNEA pasándole también las vidas al respawn:
 		respawn.rpc(spawn_position, stocks) 
 	else:
+		# ¡Se quedó sin vidas! Le pasamos el nombre del nodo (que es el ID del perdedor)
 		if get_tree().root.has_node("Main"): 
 			var main_node = get_tree().root.get_node("Main")
 			if main_node.has_method("player_eliminated"):
-				main_node.player_eliminated(name)
+				main_node.player_eliminated(self.name) # <-- Enviamos el ID stringificado
 
 @rpc("any_peer", "call_local", "reliable")
 func respawn(pos: Vector2, current_stocks: int = 3): # ---> Añadimos el argumento 'current_stocks'
