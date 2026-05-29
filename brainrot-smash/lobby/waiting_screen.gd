@@ -46,7 +46,6 @@ func _ready() -> void:
 			
 	Game.reset_votes() 
 	_update_ready_button()
-	
 	# ---> PEGA ESTO AQUÍ:
 	stocks_value_label.text = "Stocks: " + str(Game.match_stocks)
 
