@@ -13,8 +13,9 @@ extends Control
 @onready var start_timer: Timer = $StartTimer
 @onready var game_start_container: PanelContainer = %GameStartContainer
 @onready var game_start_counter: Label = %GameStartCounter
-
-
+@onready var less_stocks_button: Button = %LessStocksButton
+@onready var more_stocks_button: Button = %MoreStocksButton
+@onready var stocks_value_label: Label = %StocksValueLabel
 
 var LOBBY_PLAYER_SCENE: PackedScene = preload("res://lobby/lobby_player.tscn")
 
@@ -42,6 +43,19 @@ func _ready() -> void:
 		role_button.text = Statics.get_role_name(role)
 		if role == Statics.Role.NONE:
 			role_button.text = "Role?"
+			
+	Game.reset_votes() 
+	_update_ready_button()
+	# ---> PEGA ESTO AQUÍ:
+	stocks_value_label.text = "Stocks: " + str(Game.match_stocks)
+
+	if multiplayer.is_server():
+		less_stocks_button.pressed.connect(func(): _change_stocks(-1))
+		more_stocks_button.pressed.connect(func(): _change_stocks(1))
+		Game.reset_votes()
+	else:
+		less_stocks_button.disabled = true
+		more_stocks_button.disabled = true
 
 
 func _process(_delta: float) -> void:
@@ -170,3 +184,13 @@ func _all_players_selected_role() -> bool:
 		if player.role == Statics.Role.NONE:
 			return false
 	return true
+	
+func _change_stocks(amount: int) -> void:
+	var new_stocks = clamp(Game.match_stocks + amount, 1, 5)
+	_sync_match_stocks.rpc(new_stocks)
+
+@rpc("any_peer", "call_local", "reliable")
+func _sync_match_stocks(amount: int) -> void:
+	Game.match_stocks = amount
+	if stocks_value_label:
+		stocks_value_label.text = "Stocks: " + str(amount)

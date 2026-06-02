@@ -30,3 +30,9 @@ spawn_path = NodePath(".")
 
 [node name="Respawn" type="Marker2D" parent="." unique_id=210798258]
 position = Vector2(573, -115)
+
+[node name="VictoryLabel" type="Label" parent="." unique_id=1313260387]
+offset_left = 373.0
+offset_top = -43.0
+offset_right = 628.0
+offset_bottom = -4.0

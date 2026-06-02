@@ -16,6 +16,8 @@ var spawn_position: Vector2 # Variable nueva
 @export var JUMP_VELOCITY: float = -800.0
 @export var bullet_escene: PackedScene 
 
+@export var stocks: int = 3
+@onready var stocks_label: Label = $StocksLabel # Asegúrate de que se llame igual que el nodo
 @export var health: int = 100:
 	set(value):
 		health = value
@@ -157,6 +159,15 @@ func setup(data: Statics.PlayerData) -> void:
 	multiplayer_synchronizer.set_multiplayer_authority(data.id)
 	spawn_position = global_position
 	
+	# ---> MODIFICA ESTA PARTE:
+	# En vez de empezar con el export por defecto, leemos lo que configuró el Host
+	if "match_stocks" in Game:
+		stocks = Game.match_stocks
+	else:
+		stocks = 3 # Respaldo por si acaso
+		
+	update_stocks_ui()
+	
 @rpc("any_peer")
 func test() -> void:
 	Debug.log("test")
@@ -203,17 +214,32 @@ func update_health_ui(new_health: int):
 func die():
 	if not multiplayer.is_server():
 		return
-	print(name, " ha muerto")
-	health = 100
-	respawn.rpc(spawn_position)
+	
+	stocks -= 1
+	print(name, " ha muerto. Vidas restantes: ", stocks)
+	
+	if stocks > 0:
+		health = 100
+		update_health_ui.rpc(health)
+		respawn.rpc(spawn_position, stocks) 
+	else:
+		# ¡Se quedó sin vidas! Le pasamos el nombre del nodo (que es el ID del perdedor)
+		if get_tree().root.has_node("Main"): 
+			var main_node = get_tree().root.get_node("Main")
+			if main_node.has_method("player_eliminated"):
+				main_node.player_eliminated(self.name) # <-- Enviamos el ID stringificado
 
 @rpc("any_peer", "call_local", "reliable")
-func respawn(pos: Vector2):
+func respawn(pos: Vector2, current_stocks: int = 3): # ---> Añadimos el argumento 'current_stocks'
 	global_position = pos
 	velocity = Vector2.ZERO 
 	if healthbar:
 		healthbar.value = 100
 	health = 100
+	
+	# ---> AGREGA ESTAS DOS LÍNEAS AQUÍ:
+	stocks = current_stocks 
+	update_stocks_ui()
 	
 func check_attack_direction(type: String):
 	var eje_h := Input.get_axis("move_left", "move_right")
@@ -247,3 +273,7 @@ func send_attack_rpc(type: String, dir: String):
 		await get_tree().create_timer(0.4).timeout
 	
 	is_attacking = false
+	
+func update_stocks_ui() -> void:
+	if stocks_label:
+		stocks_label.text = "❤️ x " + str(stocks)
