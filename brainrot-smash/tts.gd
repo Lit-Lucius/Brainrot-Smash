@@ -31,14 +31,14 @@ func send_attack_rpc(type: String, dir: String):
 	var anim_to_play = "AtaqueBaseLateral"
 	play_if_exists(anim_to_play)
 	
-	if multiplayer.is_server():
-		bate_area.monitoring = true
-		
+	# Simplemente esperamos a que la animación termine su ciclo visual completo
 	if anim_player != null and anim_player.has_animation(anim_to_play):
 		await anim_player.animation_finished
 	else:
+		# Respaldo por si no encuentra la animación
 		await get_tree().create_timer(0.25).timeout 
 	
+	# Aseguramos que la hitbox quede apagada al terminar la acción por si acaso
 	if multiplayer.is_server():
 		bate_area.monitoring = false
 		
@@ -51,3 +51,16 @@ func _on_bate_body_entered(body: Node2D) -> void:
 	if body.has_method("receive_damage"):
 		print("¡BATAZO DE TUNG TUNG! Golpeado: ", body.name)
 		body.receive_damage(15, global_position)
+		
+
+# Función que llamará la animación para ACTIVAR el golpe
+func encender_hitbox_bate() -> void:
+	if multiplayer.is_server() and bate_area:
+		bate_area.monitoring = true
+		print("Hitbox del bate: ACTIVADA")
+
+# Función que llamará la animación para DESACTIVAR el golpe
+func apagar_hitbox_bate() -> void:
+	if multiplayer.is_server() and bate_area:
+		bate_area.monitoring = false
+		print("Hitbox del bate: DESACTIVADA")
