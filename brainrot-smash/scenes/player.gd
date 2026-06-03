@@ -9,6 +9,7 @@ var _last_position: Vector2 = Vector2.ZERO
 # --- VARIABLES DE ESTADO Y ANIMACIÓN ---
 var is_attacking: bool = false
 var was_in_air: bool = false # Para detectar el momento exacto del aterrizaje (Land)
+var is_stunned: bool = false # Bloquea el movimiento horizontal temporalmente al recibir daño
 
 @export var facing: int = 1 # Por defecto mira a la derecha
 var spawn_position: Vector2 # Variable nueva
@@ -75,12 +76,18 @@ func _physics_process(delta: float) -> void:
 		check_attack_direction("special")
 
 	# Movimiento Horizontal
-	var direction := Input.get_axis("move_left", "move_right")
-	if direction:
-		velocity.x = direction * SPEED
-		facing = 1 if direction > 0 else -1
+	# Movimiento Horizontal (Solo si NO está aturdido por un golpe)
+	if not is_stunned:
+		var direction := Input.get_axis("move_left", "move_right")
+		if direction:
+			velocity.x = direction * SPEED
+			facing = 1 if direction > 0 else -1
+		else:
+			velocity.x = move_toward(velocity.x, 0, SPEED)
 	else:
-		velocity.x = move_toward(velocity.x, 0, SPEED)
+		# Si está aturdido, el roce del suelo va frenando el retroceso poco a poco
+		if is_on_floor():
+			velocity.x = move_toward(velocity.x, 0, SPEED * delta * 10)
 
 	# Aplicamos el movimiento físico en el mundo
 	move_and_slide()
@@ -195,7 +202,7 @@ func fire(dir: int) -> void:
 	
 	get_tree().root.find_child("BulletSpawn", true, false).add_child(bullet_inst, true)
 	
-func receive_damage(amount: int):
+func receive_damage(amount: int, attacker_pos: Vector2):
 	if not multiplayer.is_server():
 		return
 		
@@ -204,7 +211,39 @@ func receive_damage(amount: int):
 	
 	if health <= 0:
 		die()
+	else:
+		# Calculamos si el atacante está a la izquierda o derecha de la víctima
+		var push_direction: float = 1.0
+		if attacker_pos.x > global_position.x:
+			push_direction = -1.0 # El ataque viene desde la derecha, empujamos a la izquierda
+		else:
+			push_direction = 1.0  # El ataque viene desde la izquierda, empujamos a la derecha
+			
+		# Construimos la fuerza exacta usando esa dirección calculada por el Servidor
+		var knockback_force = Vector2(push_direction * 400, -300)
+		
+		# Le avisamos a todos los clientes que apliquen el efecto
+		apply_hit_effects.rpc(knockback_force)
 
+@rpc("any_peer", "call_local", "reliable")
+func apply_hit_effects(knockback: Vector2):
+	# 1. Aplicamos la fuerza física (tanto localmente como al clon remoto)
+	velocity = knockback
+	is_stunned = true
+	is_attacking = false # Cancela cualquier ataque que estuviera haciendo
+	
+	# 2. Activamos el Brillo Rojo usando la propiedad modulate de Godot
+	if sprite:
+		sprite.modulate = Color(2, 0.3, 0.3, 1) # Un rojo intenso (valores > 1 dan efecto glow)
+
+	# 3. Esperamos un breve instante (tiempo de stun / parpadeo)
+	await get_tree().create_timer(0.2).timeout
+	
+	# 4. Restauramos el estado normal del personaje
+	if sprite:
+		sprite.modulate = Color.WHITE # Vuelve a sus colores originales
+	is_stunned = false
+	
 @rpc("any_peer", "call_local", "reliable")
 func update_health_ui(new_health: int):
 	if multiplayer.get_remote_sender_id() != 1 and not multiplayer.is_server():
