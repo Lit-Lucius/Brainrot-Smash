@@ -72,8 +72,9 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("attack_normal"):
 		ejecutar_ataque_normal() # <--- Centralizamos aquí
 		
+	# --- CAMBIAR POR ESTO EN PLAYER.GD ---
 	if Input.is_action_just_pressed("attack_special"):
-		check_attack_direction("special")
+		ejecutar_ataque_especial() # <--- Ahora es una función que el hijo puede heredar/modificar
 
 	# Movimiento Horizontal
 	# Movimiento Horizontal (Solo si NO está aturdido por un golpe)
@@ -314,6 +315,10 @@ func send_attack_rpc(type: String, dir: String):
 func ejecutar_ataque_normal() -> void:
 	# Llamamos al RPC de fuego que ya tenías programado
 	fire.rpc_id(1, facing)
+	
+# Comportamiento por defecto del ataque especial para los demás personajes
+func ejecutar_ataque_especial() -> void:
+	check_attack_direction("special")
 
 func update_stocks_ui() -> void:
 	if stocks_label:

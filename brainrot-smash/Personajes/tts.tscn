@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://dn72yjfv6ap3k" path="res://Character Sprites/Tung Tung Sahur/TTS Attack.png" id="4_trsos"]
 [ext_resource type="Texture2D" uid="uid://bllvoalwdcdhu" path="res://Character Sprites/Tung Tung Sahur/TTS Jump.png" id="5_xbdfx"]
 [ext_resource type="Texture2D" uid="uid://bb1n1s1vxvi5l" path="res://Character Sprites/Tung Tung Sahur/TTS Run-Walk.png" id="6_a6lcr"]
+[ext_resource type="Texture2D" uid="uid://t6sttbkwfor" path="res://tralalero-tralala.jpg" id="7_nmjjf"]
 
 [sub_resource type="Animation" id="Animation_3prqe"]
 resource_name = "AtaqueBaseLateral"
@@ -350,21 +351,25 @@ _data = {
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3prqe"]
 radius = 4.0
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4boba"]
+radius = 4.0
+
 [node name="TTS" unique_id=787759944 instance=ExtResource("1_3prqe")]
 script = ExtResource("2_nmjjf")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
-texture = ExtResource("4_trsos")
-hframes = 8
-frame = 5
+texture = ExtResource("3_4boba")
+hframes = 4
 
 [node name="CollisionShape2D" parent="." index="1" unique_id=1567716938]
+visible = false
 position = Vector2(0, -33)
 
 [node name="AnimationPlayer" parent="." index="7" unique_id=636789623]
 libraries/ = SubResource("AnimationLibrary_trsos")
 
 [node name="BateArea" type="Area2D" parent="." index="9" unique_id=422973470]
+visible = false
 monitoring = false
 monitorable = false
 
@@ -372,3 +377,18 @@ monitorable = false
 position = Vector2(30, -44.999996)
 rotation = 0.6614798
 shape = SubResource("CapsuleShape2D_3prqe")
+
+[node name="EstocadaArea" type="Area2D" parent="." index="10" unique_id=845122652]
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EstocadaArea" index="0" unique_id=1829412386]
+position = Vector2(12, -33)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_4boba")
+
+[node name="Sprite2D" type="Sprite2D" parent="EstocadaArea" index="1" unique_id=1189222830]
+visible = false
+position = Vector2(12, -33)
+scale = Vector2(0.042857144, 0.02030456)
+texture = ExtResource("7_nmjjf")
