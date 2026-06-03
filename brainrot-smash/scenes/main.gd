@@ -1,6 +1,10 @@
 extends Node2D
 
 @export var player_escene: PackedScene
+@export var kill_zone_y: float = 1000.0
+# Lista negra temporal para registrar a los jugadores que ya están en proceso de respawn
+var _players_respawning: Array[String] = []
+
 @onready var players: Node2D = $Players
 @onready var spawn_points: Node2D = $SpawnPoints
 # Referencia opcional a un Label en tu UI de Main para mostrar el mensaje
@@ -30,7 +34,37 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
+
+func _physics_process(_delta: float) -> void:
+	# Solo el servidor calcula esto
+	if not multiplayer.is_server():
+		return
+
+	var players_found = find_children("*", "Player", true, false)
 	
+	for child in players_found:
+		# Si el nombre del jugador ya está en la lista negra, lo ignoramos por completo
+		if _players_respawning.has(child.name):
+			continue
+			
+		if child.global_position.y > kill_zone_y:
+			print("¡ALERTA! El jugador ", child.name, " cruzó el límite. Procesando muerte...")
+			
+			# 1. Metemos de inmediato al jugador en la lista negra usando su nombre (ID)
+			_players_respawning.append(child.name)
+			
+			# 2. Congelamos su movimiento para que no siga cayendo
+			child.velocity = Vector2.ZERO
+			
+			# 3. Llamamos a su función de muerte original
+			child.die()
+			
+			# 4. Esperamos un segundo (tiempo de sobra para que el respawn ocurra y se mueva arriba)
+			# Luego lo removemos de la lista negra para que pueda volver a morir en el futuro
+			get_tree().create_timer(1.0).timeout.connect(
+				func(): _players_respawning.erase(child.name)
+			)
+
 # Función que llama el servidor cuando alguien se queda con 0 stocks
 # Función que llama el servidor cuando alguien se queda con 0 stocks
 func player_eliminated(lost_player_id: String) -> void:
