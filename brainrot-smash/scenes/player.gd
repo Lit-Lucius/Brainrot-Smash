@@ -318,7 +318,8 @@ func ejecutar_ataque_normal() -> void:
 	
 # Comportamiento por defecto del ataque especial para los demás personajes
 func ejecutar_ataque_especial() -> void:
-	check_attack_direction("special")
+	if not is_attacking:
+		check_attack_direction("special")
 
 func update_stocks_ui() -> void:
 	if stocks_label:

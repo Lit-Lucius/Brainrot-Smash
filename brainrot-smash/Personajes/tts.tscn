@@ -369,26 +369,26 @@ position = Vector2(0, -33)
 libraries/ = SubResource("AnimationLibrary_trsos")
 
 [node name="BateArea" type="Area2D" parent="." index="9" unique_id=422973470]
-visible = false
 monitoring = false
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BateArea" index="0" unique_id=103672585]
+visible = false
 position = Vector2(30, -44.999996)
 rotation = 0.6614798
 shape = SubResource("CapsuleShape2D_3prqe")
 
 [node name="EstocadaArea" type="Area2D" parent="." index="10" unique_id=845122652]
+position = Vector2(20, 0)
 monitoring = false
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="EstocadaArea" index="0" unique_id=1829412386]
-position = Vector2(12, -33)
-rotation = 1.5707964
-shape = SubResource("CapsuleShape2D_4boba")
-
-[node name="Sprite2D" type="Sprite2D" parent="EstocadaArea" index="1" unique_id=1189222830]
-visible = false
+[node name="Sprite2D" type="Sprite2D" parent="EstocadaArea" index="0" unique_id=1189222830]
 position = Vector2(12, -33)
 scale = Vector2(0.042857144, 0.02030456)
 texture = ExtResource("7_nmjjf")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EstocadaArea" index="1" unique_id=1829412386]
+position = Vector2(12, -33)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_4boba")
