@@ -330,6 +330,9 @@ _data = {
 &"Run": SubResource("Animation_e1krm")
 }
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_3prqe"]
+radius = 4.0
+
 [node name="TTS" unique_id=787759944 instance=ExtResource("1_3prqe")]
 script = ExtResource("2_nmjjf")
 
@@ -343,3 +346,12 @@ position = Vector2(0, -33)
 
 [node name="AnimationPlayer" parent="." index="7" unique_id=636789623]
 libraries/ = SubResource("AnimationLibrary_trsos")
+
+[node name="BateArea" type="Area2D" parent="." index="9" unique_id=422973470]
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BateArea" index="0" unique_id=103672585]
+position = Vector2(30, -44.999996)
+rotation = 0.6614798
+shape = SubResource("CapsuleShape2D_3prqe")

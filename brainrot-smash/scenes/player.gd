@@ -68,9 +68,9 @@ func _physics_process(delta: float) -> void:
 		velocity.y = JUMP_VELOCITY
 		was_in_air = true 
 		
-	# Detección de Ataques
+	# Detección de Ataques (Modificado)
 	if Input.is_action_just_pressed("attack_normal"):
-		check_attack_direction("normal")
+		ejecutar_ataque_normal() # <--- Centralizamos aquí
 		
 	if Input.is_action_just_pressed("attack_special"):
 		check_attack_direction("special")
@@ -91,9 +91,6 @@ func _physics_process(delta: float) -> void:
 
 	# Aplicamos el movimiento físico en el mundo
 	move_and_slide()
-
-	if Input.is_action_just_pressed("fire"):
-		fire.rpc_id(1, facing)
 		
 	# 3. Actualizamos tus propias animaciones locales
 	update_animations()
@@ -312,7 +309,12 @@ func send_attack_rpc(type: String, dir: String):
 		await get_tree().create_timer(0.4).timeout
 	
 	is_attacking = false
-	
+
+# Comportamiento por defecto del padre: Disparar proyectil
+func ejecutar_ataque_normal() -> void:
+	# Llamamos al RPC de fuego que ya tenías programado
+	fire.rpc_id(1, facing)
+
 func update_stocks_ui() -> void:
 	if stocks_label:
 		stocks_label.text = "❤️ x " + str(stocks)
