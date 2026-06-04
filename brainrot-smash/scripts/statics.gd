@@ -34,30 +34,33 @@ class PlayerData:
 	var index: int = -1
 	var role: Role
 	var vote: bool = false
-	
+	var character: int = 0
+
 	func _init(new_id: int, new_name: String, new_index: int = -1, new_role: Role = Role.NONE) -> void:
 		id = new_id
 		name = new_name
 		index = new_index
 		role = new_role
-	
+
 	func _to_string() -> String:
 		return "Player: {id: %d, name: %s, index: %d, role: %d}" % [id, name, index, Statics.get_role_name(role)]
-	
+
 	func to_dict() -> Dictionary:
 		return {
 			"id": id,
 			"name": name,
 			"index": index,
 			"role": role,
-			"vote": vote
+			"vote": vote,
+			"character": character,
 		}
-	
+
 	static func from_dict(data: Dictionary) -> PlayerData:
 		var player: PlayerData = PlayerData.new(data.id, data.name, data.index, data.role)
 		player.vote = data.vote
+		player.character = data.get("character", 0)
 		return player
-	
+
 	func update(player_data: PlayerData) -> void:
 		if id != player_data.id:
 			return
@@ -65,3 +68,4 @@ class PlayerData:
 		index = player_data.index
 		role = player_data.role
 		vote = player_data.vote
+		character = player_data.character
