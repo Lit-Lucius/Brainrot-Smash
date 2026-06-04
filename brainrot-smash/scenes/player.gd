@@ -111,8 +111,7 @@ func setup(data: Statics.PlayerData) -> void:
 	set_multiplayer_authority(data.id)
 	multiplayer_synchronizer.set_multiplayer_authority(data.id)
 	spawn_position = global_position
-	if "match_stocks" in Game:
-		stocks = Game.match_stocks
+	stocks = Game.match_stocks
 	update_stocks_ui()
 	add_to_group("players")
 
