@@ -9,11 +9,6 @@ extends Control
 
 
 func _ready() -> void:
-	if Game.multiplayer_test:
-		# Esto le dice a Godot: "Cambia la escena en cuanto termines lo que estás haciendo"
-		get_tree().call_deferred("change_scene_to_file", "res://lobby/lobby_test.tscn")
-		return
-	
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	host.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://lobby/host_screen.tscn"))
 	join.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://lobby/join_screen.tscn"))
