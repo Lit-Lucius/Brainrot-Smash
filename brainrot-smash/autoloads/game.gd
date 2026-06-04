@@ -43,7 +43,7 @@ func _ready() -> void:
 	if not OS.is_debug_build():
 		multiplayer_test = false
 		player_id.hide()
-			
+
 func sort_players() -> void:
 	players.sort_custom(func(a: Statics.PlayerData, b: Statics.PlayerData) -> bool: return a.index < b.index)
 

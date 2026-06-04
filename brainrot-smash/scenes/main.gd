@@ -66,7 +66,6 @@ func _physics_process(_delta: float) -> void:
 			)
 
 # Función que llama el servidor cuando alguien se queda con 0 stocks
-# Función que llama el servidor cuando alguien se queda con 0 stocks
 func player_eliminated(lost_player_id: String) -> void:
 	if not multiplayer.is_server():
 		return
