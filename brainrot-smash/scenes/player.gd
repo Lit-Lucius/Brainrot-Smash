@@ -21,7 +21,11 @@ var spawn_position: Vector2
 @onready var melee_hitbox: Area2D = $MeleeHitbox
 
 var _melee_cooldown: bool = false
+var _attack_dir: int = 1
+var _melee_hit_bodies: Array = []
 const DEATH_ZONE_Y: float = 500.0
+const KNOCKBACK_X: float = 520.0
+const KNOCKBACK_Y: float = -130.0
 
 
 func _ready() -> void:
@@ -29,6 +33,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	# Animaciones corren para TODOS los jugadores (usa velocity sincronizado)
+	_update_animation()
+
 	if not is_multiplayer_authority():
 		return
 
@@ -41,15 +48,14 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
-	if Input.is_action_just_pressed("attack_normal") or Input.is_action_just_pressed("fire"):
-		_trigger_melee.rpc_id(1, facing)
+	if Input.is_action_just_pressed("attack_normal") or Input.is_action_just_pressed("fire") \
+			or Input.is_action_just_pressed("attack_special"):
 		if not _is_attack_playing():
 			animation_player.play("Attack")
-
-	if Input.is_action_just_pressed("attack_special"):
-		_trigger_melee.rpc_id(1, facing)
-		if not _is_attack_playing():
-			animation_player.play("Attack")
+		if multiplayer.is_server():
+			_trigger_melee(facing)
+		else:
+			_trigger_melee.rpc_id(1, facing)
 
 	var direction := Input.get_axis("move_left", "move_right")
 	if direction:
@@ -59,10 +65,12 @@ func _physics_process(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, 0, SPEED)
 
 	move_and_slide()
-	_update_animation()
 
 	if global_position.y > DEATH_ZONE_Y:
-		_fell_off_stage.rpc_id(1)
+		if multiplayer.is_server():
+			_fell_off_stage()
+		else:
+			_fell_off_stage.rpc_id(1)
 
 
 func _is_attack_playing() -> bool:
@@ -70,10 +78,21 @@ func _is_attack_playing() -> bool:
 
 
 func _update_animation() -> void:
-	sprite.flip_h = facing < 0
+	# Flip basado en velocity.x (está sincronizado vía MultiplayerSynchronizer)
+	if abs(velocity.x) > 10:
+		sprite.flip_h = velocity.x < 0
+
 	if _is_attack_playing():
 		return
-	if not is_on_floor():
+
+	# Para el authority usamos is_on_floor(); para observadores usamos velocity.y
+	var grounded: bool
+	if is_multiplayer_authority():
+		grounded = is_on_floor()
+	else:
+		grounded = abs(velocity.y) < 50.0
+
+	if not grounded:
 		if velocity.y < 0:
 			animation_player.play("Jump")
 		else:
@@ -90,6 +109,7 @@ func setup(data: Statics.PlayerData) -> void:
 	set_multiplayer_authority(data.id)
 	multiplayer_synchronizer.set_multiplayer_authority(data.id)
 	spawn_position = global_position
+	add_to_group("players")
 
 
 @rpc("any_peer")
@@ -115,10 +135,24 @@ func _trigger_melee(dir: int) -> void:
 
 func _execute_melee(dir: int) -> void:
 	_melee_cooldown = true
+	_attack_dir = dir
+	_melee_hit_bodies.clear()
+
+	# Comprobación por posición: confiable independiente del timing de físicas
+	for body in get_tree().get_nodes_in_group("players"):
+		if body == self:
+			continue
+		var diff: Vector2 = body.global_position - global_position
+		# El body debe estar en la dirección del golpe y dentro del rango
+		if diff.x * dir > 0 and abs(diff.x) < 160.0 and abs(diff.y) < 100.0:
+			_try_hit(body)
+
+	# Area2D activa durante el swing para capturar jugadores que entren al rango
 	melee_hitbox.position.x = 70.0 * dir
 	melee_hitbox.monitoring = true
 	await get_tree().create_timer(0.45).timeout
 	melee_hitbox.monitoring = false
+	_melee_hit_bodies.clear()
 	await get_tree().create_timer(0.65).timeout
 	_melee_cooldown = false
 
@@ -126,8 +160,13 @@ func _execute_melee(dir: int) -> void:
 func _on_melee_body_entered(body: Node2D) -> void:
 	if not multiplayer.is_server():
 		return
-	if body is Player and body != self:
-		body.receive_damage(20)
+	_try_hit(body)
+
+
+func _try_hit(body: Node2D) -> void:
+	if body is Player and body != self and body not in _melee_hit_bodies:
+		_melee_hit_bodies.append(body)
+		body.receive_damage(20, _attack_dir)
 
 
 @rpc("authority", "call_remote", "unreliable_ordered")
@@ -135,13 +174,22 @@ func send_position(pos: Vector2) -> void:
 	global_position = pos
 
 
-func receive_damage(amount: int) -> void:
+func receive_damage(amount: int, knockback_dir: int = 0) -> void:
 	if not multiplayer.is_server():
 		return
 	health -= amount
 	update_health_ui.rpc(health)
+	if knockback_dir != 0:
+		apply_knockback.rpc(knockback_dir)
 	if health <= 0:
 		die()
+
+
+@rpc("any_peer", "call_local", "reliable")
+func apply_knockback(dir: int) -> void:
+	velocity.x = dir * KNOCKBACK_X
+	velocity.y = KNOCKBACK_Y
+	animation_player.play("Fall")
 
 
 @rpc("any_peer", "call_local", "reliable")
