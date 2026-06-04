@@ -113,8 +113,6 @@ func setup(data: Statics.PlayerData) -> void:
 	spawn_position = global_position
 	if "match_stocks" in Game:
 		stocks = Game.match_stocks
-	else:
-		stocks = 3
 	update_stocks_ui()
 	add_to_group("players")
 
