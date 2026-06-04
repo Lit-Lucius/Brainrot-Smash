@@ -5,6 +5,7 @@ var facing: int = 1
 var spawn_position: Vector2
 @export var SPEED: int = 300
 @export var JUMP_VELOCITY: float = -800.0
+@export var stocks: int = 3
 @export var health: int = 100:
 	set(value):
 		health = value
@@ -16,6 +17,7 @@ var spawn_position: Vector2
 @onready var bullet_right_marker: Marker2D = $BulletRightMarker
 @onready var bullet_left_marker: Marker2D = $BulletLeftMarker
 @onready var healthbar: ProgressBar = $HealthBar
+@onready var stocks_label: Label = $StocksLabel
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 @onready var melee_hitbox: Area2D = $MeleeHitbox
@@ -109,6 +111,11 @@ func setup(data: Statics.PlayerData) -> void:
 	set_multiplayer_authority(data.id)
 	multiplayer_synchronizer.set_multiplayer_authority(data.id)
 	spawn_position = global_position
+	if "match_stocks" in Game:
+		stocks = Game.match_stocks
+	else:
+		stocks = 3
+	update_stocks_ui()
 	add_to_group("players")
 
 
@@ -202,15 +209,30 @@ func update_health_ui(new_health: int) -> void:
 func die() -> void:
 	if not multiplayer.is_server():
 		return
-	print(name, " ha muerto")
-	health = 100
-	respawn.rpc(spawn_position)
+	stocks -= 1
+	print(name, " ha muerto. Vidas restantes: ", stocks)
+	if stocks > 0:
+		health = 100
+		update_health_ui.rpc(health)
+		respawn.rpc(spawn_position, stocks)
+		return
+	if get_tree().root.has_node("Main"):
+		var main_node = get_tree().root.get_node("Main")
+		if main_node.has_method("player_eliminated"):
+			main_node.player_eliminated(self.name)
 
 
 @rpc("any_peer", "call_local", "reliable")
-func respawn(pos: Vector2) -> void:
+func respawn(pos: Vector2, current_stocks: int = 3) -> void:
 	global_position = pos
 	velocity = Vector2.ZERO
 	if healthbar:
 		healthbar.value = 100
 	health = 100
+	stocks = current_stocks
+	update_stocks_ui()
+
+
+func update_stocks_ui() -> void:
+	if stocks_label:
+		stocks_label.text = "❤️ x " + str(stocks)

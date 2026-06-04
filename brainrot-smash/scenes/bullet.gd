@@ -27,5 +27,5 @@ func _on_body_entered(body: Node2D) -> void:
 	if body is Player:
 		# Evitar que el jugador se dispare a sí mismo
 		# Comparamos si el nombre del marker/player coincide (opcional pero recomendado)
-		body.receive_damage(10)
+		body.receive_damage(10, global_position)
 		queue_free() # Al ser el servidor, esto la borrará en TODOS lados
