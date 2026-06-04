@@ -13,6 +13,8 @@ signal vote_updated(id: int)
 @export var test_players: Array[PlayerDataResource] = [] # first one is server
 @export var main_scene: PackedScene
 
+var match_stocks: int = 3
+
 var players: Array[Statics.PlayerData] = []
 var change_window_scale : bool = true :
 	set(value):
@@ -41,7 +43,6 @@ func _ready() -> void:
 	if not OS.is_debug_build():
 		multiplayer_test = false
 		player_id.hide()
-
 
 func sort_players() -> void:
 	players.sort_custom(func(a: Statics.PlayerData, b: Statics.PlayerData) -> bool: return a.index < b.index)
