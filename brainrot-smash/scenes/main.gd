@@ -2,7 +2,7 @@ extends Node2D
 
 @export var player_escene: PackedScene
 @export var kill_zone_y: float = 1000.0
-# Lista negra temporal para registrar a los jugadores que ya están en proceso de respawn
+# Temporary blacklist to register players already in respawn process
 var _players_respawning: Array[String] = []
 
 @onready var players: Node2D = $Players
@@ -65,7 +65,6 @@ func _physics_process(_delta: float) -> void:
 				func(): _players_respawning.erase(child.name)
 			)
 
-# Función que llama el servidor cuando alguien se queda con 0 stocks
 # Función que llama el servidor cuando alguien se queda con 0 stocks
 func player_eliminated(lost_player_id: String) -> void:
 	if not multiplayer.is_server():

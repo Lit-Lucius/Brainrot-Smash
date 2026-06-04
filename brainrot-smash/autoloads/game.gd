@@ -43,7 +43,7 @@ func _ready() -> void:
 	if not OS.is_debug_build():
 		multiplayer_test = false
 		player_id.hide()
-			
+
 func sort_players() -> void:
 	players.sort_custom(func(a: Statics.PlayerData, b: Statics.PlayerData) -> bool: return a.index < b.index)
 
@@ -177,4 +177,5 @@ func _handle_node_added(node: Node) -> void:
 	if node.get_parent() == get_window():
 		# Scene has been changed
 		change_window_scale = node is MainMenu or node is LobbyHostScreen or \
-			node is LobbyJoinScreen or node is LobbyWaitingScreen or node is Credits
+			node is LobbyJoinScreen or node is LobbyWaitingScreen or node is Credits or \
+			node is CharacterSelectScreen

@@ -44,7 +44,7 @@ func _ready() -> void:
 		if role == Statics.Role.NONE:
 			role_button.text = "Role?"
 			
-	Game.reset_votes() 
+	Game.reset_votes()
 	_update_ready_button()
 	# ---> PEGA ESTO AQUÍ:
 	stocks_value_label.text = "Stocks: " + str(Game.match_stocks)
@@ -52,7 +52,6 @@ func _ready() -> void:
 	if multiplayer.is_server():
 		less_stocks_button.pressed.connect(func(): _change_stocks(-1))
 		more_stocks_button.pressed.connect(func(): _change_stocks(1))
-		Game.reset_votes()
 	else:
 		less_stocks_button.disabled = true
 		more_stocks_button.disabled = true
