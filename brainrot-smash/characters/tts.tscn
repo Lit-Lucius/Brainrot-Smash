@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://ng0tntqy8i1"]
 
 [ext_resource type="PackedScene" uid="uid://bf6i4yl05rqly" path="res://scenes/player.tscn" id="1_3prqe"]
-[ext_resource type="Script" uid="uid://busb5tgkgbpmb" path="res://tts.gd" id="2_nmjjf"]
-[ext_resource type="Texture2D" uid="uid://cigm5puw2fpdl" path="res://Character Sprites/Tung Tung Sahur/TTS Idle.png" id="3_4boba"]
-[ext_resource type="Texture2D" uid="uid://dn72yjfv6ap3k" path="res://Character Sprites/Tung Tung Sahur/TTS Attack.png" id="4_trsos"]
-[ext_resource type="Texture2D" uid="uid://bllvoalwdcdhu" path="res://Character Sprites/Tung Tung Sahur/TTS Jump.png" id="5_xbdfx"]
-[ext_resource type="Texture2D" uid="uid://bb1n1s1vxvi5l" path="res://Character Sprites/Tung Tung Sahur/TTS Run-Walk.png" id="6_a6lcr"]
+[ext_resource type="Script" uid="uid://oggr7jjexayv" path="res://characters/tung_tung_sahur.gd" id="2_g0rtm"]
+[ext_resource type="Texture2D" uid="uid://cigm5puw2fpdl" path="res://assets/TungTungSahur/TTS Idle.png" id="3_4boba"]
+[ext_resource type="Texture2D" uid="uid://dn72yjfv6ap3k" path="res://assets/TungTungSahur/TTS Attack.png" id="4_trsos"]
+[ext_resource type="Texture2D" uid="uid://bllvoalwdcdhu" path="res://assets/TungTungSahur/TTS Jump.png" id="5_xbdfx"]
+[ext_resource type="Texture2D" uid="uid://bb1n1s1vxvi5l" path="res://assets/TungTungSahur/TTS Run-Walk.png" id="6_a6lcr"]
 [ext_resource type="Texture2D" uid="uid://t6sttbkwfor" path="res://tralalero-tralala.jpg" id="7_nmjjf"]
 
 [sub_resource type="Animation" id="Animation_3prqe"]
@@ -354,18 +354,19 @@ radius = 4.0
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4boba"]
 radius = 4.0
 
-[node name="TTS" unique_id=787759944 instance=ExtResource("1_3prqe")]
-script = ExtResource("2_nmjjf")
+[node name="TTS2" unique_id=787759944 instance=ExtResource("1_3prqe")]
+script = ExtResource("2_g0rtm")
+bullet_escene = null
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
-texture = ExtResource("3_4boba")
-hframes = 4
+texture = ExtResource("4_trsos")
+hframes = 8
 
 [node name="CollisionShape2D" parent="." index="1" unique_id=1567716938]
 visible = false
 position = Vector2(0, -33)
 
-[node name="AnimationPlayer" parent="." index="7" unique_id=636789623]
+[node name="AnimationPlayer" parent="." index="8" unique_id=1619745042]
 libraries/ = SubResource("AnimationLibrary_trsos")
 
 [node name="BateArea" type="Area2D" parent="." index="9" unique_id=422973470]
