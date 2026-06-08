@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://bf6i4yl05rqly"]
+[gd_scene format=3 uid="uid://bf6i4yl05rqly"]
 
 [ext_resource type="Script" uid="uid://cusb2nprdj5tl" path="res://scenes/player.gd" id="1_g2els"]
 [ext_resource type="PackedScene" uid="uid://c6ct3m0ujhdwn" path="res://scenes/bullet.tscn" id="2_dqkch"]
@@ -10,9 +10,6 @@
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_player"]
 height = 66.0
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_melee"]
-size = Vector2(80, 70)
-
 [sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_g2els"]
 properties/0/path = NodePath(".:position")
 properties/0/spawn = true
@@ -23,6 +20,9 @@ properties/1/replication_mode = 1
 properties/2/path = NodePath("Sprite2D:flip_h")
 properties/2/spawn = false
 properties/2/replication_mode = 1
+properties/3/path = NodePath(".:facing")
+properties/3/spawn = true
+properties/3/replication_mode = 1
 
 [sub_resource type="Animation" id="Animation_Attack"]
 resource_name = "Attack"
@@ -294,8 +294,11 @@ _data = {
 &"Fall": SubResource("Animation_Fall"),
 &"Idle": SubResource("Animation_Idle"),
 &"Jump": SubResource("Animation_Jump"),
-&"Run": SubResource("Animation_Run"),
+&"Run": SubResource("Animation_Run")
 }
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_melee"]
+size = Vector2(80, 70)
 
 [node name="Player" type="CharacterBody2D" unique_id=787759944]
 script = ExtResource("1_g2els")
@@ -345,10 +348,9 @@ text = "❤️ x 3"
 libraries/ = SubResource("AnimationLibrary_player")
 
 [node name="MeleeHitbox" type="Area2D" parent="." unique_id=302948571]
+collision_layer = 0
 monitoring = false
 monitorable = false
-collision_layer = 0
-collision_mask = 1
 
 [node name="MeleeShape" type="CollisionShape2D" parent="MeleeHitbox" unique_id=198274631]
 position = Vector2(70, -30)
