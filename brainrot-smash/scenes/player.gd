@@ -1,5 +1,8 @@
 extends CharacterBody2D
-class_name Player # <--- ESTO lo convierte en una clase global
+class_name Player
+
+signal damage_updated(new_damage: int)
+signal stocks_updated(new_stocks: int)
 
 # --- VARIABLES DE NODOS VISUALES ---
 @onready var sprite: Sprite2D = $Sprite2D 
@@ -18,11 +21,12 @@ var spawn_position: Vector2 # Variable nueva
 @export var bullet_escene: PackedScene 
 
 @export var stocks: int = 3
-@onready var stocks_label: Label = $StocksLabel # Asegúrate de que se llame igual que el nodo
+var damage_percent: int = 0
+@onready var stocks_label: Label = $StocksLabel
 @export var health: int = 100:
 	set(value):
 		health = value
-		if healthbar: # Actualizamos la barra cada vez que cambie la vida
+		if healthbar:
 			healthbar.value = health
 
 @onready var label: Label = $Label
@@ -33,7 +37,11 @@ var spawn_position: Vector2 # Variable nueva
 
 
 func _ready() -> void:
-	set_collision_mask_value(2, true)  # Incluir capa 2: plataformas atravesables
+	set_collision_mask_value(2, true)
+	if healthbar:
+		healthbar.visible = false
+	if stocks_label:
+		stocks_label.visible = false
 
 func _physics_process(delta: float) -> void:
 	# --- SECCIÓN A: LÓGICA PARA EL RIVAL (CLON REMOTO) ---
@@ -155,8 +163,8 @@ func setup(data: Statics.PlayerData) -> void:
 	if "match_stocks" in Game:
 		stocks = Game.match_stocks
 	else:
-		stocks = 3 # Respaldo por si acaso
-		
+		stocks = 3
+	add_to_group("players")
 	update_stocks_ui()
 	
 @rpc("any_peer")
@@ -189,25 +197,16 @@ func fire(dir: int) -> void:
 func receive_damage(amount: int, attacker_pos: Vector2):
 	if not multiplayer.is_server():
 		return
-		
-	health -= amount
-	update_health_ui.rpc(health)
-	
-	if health <= 0:
-		die()
-	else:
-		# Calculamos si el atacante está a la izquierda o derecha de la víctima
-		var push_direction: float = 1.0
-		if attacker_pos.x > global_position.x:
-			push_direction = -1.0 # El ataque viene desde la derecha, empujamos a la izquierda
-		else:
-			push_direction = 1.0  # El ataque viene desde la izquierda, empujamos a la derecha
-			
-		# Construimos la fuerza exacta usando esa dirección calculada por el Servidor
-		var knockback_force = Vector2(push_direction * 400, -300)
-		
-		# Le avisamos a todos los clientes que apliquen el efecto
-		apply_hit_effects.rpc(knockback_force)
+
+	# Sistema estilo Smash: daño acumula %, nunca muere por daño
+	damage_percent += amount
+	update_damage_ui.rpc(damage_percent)
+
+	var push_dir := -1.0 if attacker_pos.x > global_position.x else 1.0
+	# El knockback escala con el % acumulado
+	var scale := 1.0 + damage_percent * 0.018
+	var force := Vector2(push_dir * 420.0 * scale, -280.0 * minf(scale, 2.4))
+	apply_hit_effects.rpc(force)
 
 @rpc("any_peer", "call_local", "reliable")
 func apply_hit_effects(knockback: Vector2):
@@ -234,34 +233,43 @@ func update_health_ui(new_health: int):
 		return
 	health = new_health
 
+@rpc("any_peer", "call_local", "reliable")
+func update_damage_ui(new_damage: int) -> void:
+	if multiplayer.get_remote_sender_id() != 1 and not multiplayer.is_server():
+		return
+	damage_percent = new_damage
+	damage_updated.emit(new_damage)
+
 func die():
 	if not multiplayer.is_server():
 		return
-	
+
 	stocks -= 1
 	print(name, " ha muerto. Vidas restantes: ", stocks)
-	
+	_broadcast_stocks.rpc(stocks)
+
 	if stocks > 0:
-		health = 100
-		update_health_ui.rpc(health)
-		respawn.rpc(spawn_position, stocks) 
+		respawn.rpc(spawn_position, stocks)
 	else:
-		# ¡Se quedó sin vidas! Le pasamos el nombre del nodo (que es el ID del perdedor)
-		if get_tree().root.has_node("Main"): 
+		if get_tree().root.has_node("Main"):
 			var main_node = get_tree().root.get_node("Main")
 			if main_node.has_method("player_eliminated"):
-				main_node.player_eliminated(self.name) # <-- Enviamos el ID stringificado
+				main_node.player_eliminated(self.name)
 
 @rpc("any_peer", "call_local", "reliable")
-func respawn(pos: Vector2, current_stocks: int = 3): # ---> Añadimos el argumento 'current_stocks'
+func _broadcast_stocks(new_stocks: int) -> void:
+	stocks = new_stocks
+	stocks_updated.emit(new_stocks)
+	update_stocks_ui()
+
+@rpc("any_peer", "call_local", "reliable")
+func respawn(pos: Vector2, current_stocks: int = 3) -> void:
 	global_position = pos
-	velocity = Vector2.ZERO 
-	if healthbar:
-		healthbar.value = 100
-	health = 100
-	
-	# ---> AGREGA ESTAS DOS LÍNEAS AQUÍ:
-	stocks = current_stocks 
+	velocity     = Vector2.ZERO
+	damage_percent = 0
+	stocks       = current_stocks
+	damage_updated.emit(0)
+	stocks_updated.emit(current_stocks)
 	update_stocks_ui()
 	
 func check_attack_direction(type: String):

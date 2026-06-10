@@ -31,6 +31,10 @@ func _ready() -> void:
 		player_inst.global_position = spawn_point.global_position
 		player_inst.setup(player_data)
 
+	# HUD: cargado después de que todos los jugadores están en la escena
+	var hud: Node = (load("res://ui/hud.tscn") as PackedScene).instantiate()
+	add_child(hud)
+
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
