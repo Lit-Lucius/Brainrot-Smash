@@ -8,8 +8,8 @@ var _last_position: Vector2 = Vector2.ZERO
 
 # --- VARIABLES DE ESTADO Y ANIMACIÓN ---
 var is_attacking: bool = false
-var was_in_air: bool = false # Para detectar el momento exacto del aterrizaje (Land)
-var is_stunned: bool = false # Bloquea el movimiento horizontal temporalmente al recibir daño
+var is_stunned: bool = false
+var _dropping_through: bool = false
 
 @export var facing: int = 1 # Por defecto mira a la derecha
 var spawn_position: Vector2 # Variable nueva
@@ -33,7 +33,7 @@ var spawn_position: Vector2 # Variable nueva
 
 
 func _ready() -> void:
-	pass
+	set_collision_mask_value(2, true)  # Incluir capa 2: plataformas atravesables
 
 func _physics_process(delta: float) -> void:
 	# --- SECCIÓN A: LÓGICA PARA EL RIVAL (CLON REMOTO) ---
@@ -63,11 +63,13 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("test"):
 		test()
 		
-	# Salto: Al saltar, ponemos explícitamente was_in_air en true para preparar el Land posterior
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
-		was_in_air = true 
-		
+
+	# Drop-through: S mientras está parado en una plataforma atravesable
+	if Input.is_action_just_pressed("bend") and is_on_floor() and not _dropping_through and not is_attacking:
+		_do_drop_through()
+
 	# Detección de Ataques (Modificado)
 	if Input.is_action_just_pressed("attack_normal"):
 		ejecutar_ataque_normal() # <--- Centralizamos aquí
@@ -110,38 +112,22 @@ func update_animations() -> void:
 	if is_attacking:
 		return
 
-	# --- AJUSTE DE TOLERANCIA DE AIRE PARA MULTIJUGADOR ---
-	# Reducimos el margen vertical a 0.1 para que solo se considere "en el suelo" 
-	# si verticalmente está ABSOLUTAMENTE quieto. Así evitamos que confunda la cúspide del salto con el suelo.
-	var en_el_suelo: bool = abs(velocity.y) <= 0.1
-
-	# PRIORIDAD 2: El Aterrizaje (Land)
-	if en_el_suelo and was_in_air:
-		was_in_air = false
-		is_attacking = true 
-		play_if_exists("Land")
-		
-		if anim_player and anim_player.has_animation("Land"):
-			await anim_player.animation_finished
-		else:
-			await get_tree().create_timer(0.15).timeout 
-			
-		is_attacking = false
-		return 
-
-	# PRIORIDAD 3: Lógica de Aire (Jump / Fall)
-	if not en_el_suelo:
-		was_in_air = true 
-		# Si la velocidad es negativa significativa, está subiendo (Jump)
-		if velocity.y < -10.0: 
-			play_if_exists("Jump")
-		# Si la velocidad es positiva (va hacia abajo), está cayendo (Fall)
-		elif velocity.y > 10.0:
-			play_if_exists("Fall")
-	
-	# PRIORIDAD 4: Lógica de Suelo (Run / Idle)
+	# Para el jugador local usamos is_on_floor() (exacto post-move_and_slide).
+	# Para el clon remoto usamos la velocidad sincronizada como aproximación.
+	var en_el_suelo: bool
+	if is_multiplayer_authority():
+		en_el_suelo = is_on_floor()
 	else:
-		was_in_air = false
+		en_el_suelo = abs(velocity.y) < 50.0
+
+	# Lógica de Aire (Jump / Fall)
+	if not en_el_suelo:
+		if velocity.y < -10.0:
+			play_if_exists("Jump")
+		else:
+			play_if_exists("Fall")
+	# Lógica de Suelo (Run / Idle)
+	else:
 		if abs(velocity.x) > 10.0:
 			play_if_exists("Run")
 		else:
@@ -317,6 +303,15 @@ func ejecutar_ataque_normal() -> void:
 func ejecutar_ataque_especial() -> void:
 	if not is_attacking:
 		check_attack_direction("special")
+
+func _do_drop_through() -> void:
+	_dropping_through = true
+	set_collision_mask_value(2, false)  # Ignorar plataformas atravesables
+	velocity.y = 80.0  # Pequeño empujón hacia abajo para salir del contacto
+	await get_tree().create_timer(0.4).timeout
+	set_collision_mask_value(2, true)   # Restaurar colisión
+	_dropping_through = false
+
 
 func update_stocks_ui() -> void:
 	if stocks_label:

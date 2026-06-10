@@ -30,6 +30,8 @@ shape = SubResource("RectangleShape2D_main")
 
 [node name="LeftPlatform" type="StaticBody2D" parent="." unique_id=302948572]
 position = Vector2(310, 130)
+collision_layer = 2
+collision_mask = 0
 
 [node name="Body" type="ColorRect" parent="LeftPlatform" unique_id=198274632]
 offset_left = -100.0
@@ -51,6 +53,8 @@ shape = SubResource("RectangleShape2D_small")
 
 [node name="RightPlatform" type="StaticBody2D" parent="." unique_id=302948574]
 position = Vector2(800, 130)
+collision_layer = 2
+collision_mask = 0
 
 [node name="Body" type="ColorRect" parent="RightPlatform" unique_id=198274634]
 offset_left = -100.0
