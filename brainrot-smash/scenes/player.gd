@@ -197,16 +197,18 @@ func fire(dir: int) -> void:
 func receive_damage(amount: int, attacker_pos: Vector2):
 	if not multiplayer.is_server():
 		return
+	if is_stunned:
+		return  # Evita acumular hits durante el stun (bug de hitbox)
 
-	# Sistema estilo Smash: daño acumula %, nunca muere por daño
 	damage_percent += amount
 	update_damage_ui.rpc(damage_percent)
 
 	var push_dir := -1.0 if attacker_pos.x > global_position.x else 1.0
-	# El knockback escala con el % acumulado
-	var scale := 1.0 + damage_percent * 0.018
-	var force := Vector2(push_dir * 420.0 * scale, -280.0 * minf(scale, 2.4))
-	apply_hit_effects.rpc(force)
+	# Fuerza base pequeña; crece linealmente con el % acumulado (estilo Smash)
+	var kb_x := 120.0 + damage_percent * 5.5
+	var kb_y := -(80.0 + damage_percent * 2.5)
+	kb_y = maxf(kb_y, -480.0)  # Techo vertical: no vuelan a la luna
+	apply_hit_effects.rpc(Vector2(push_dir * kb_x, kb_y))
 
 @rpc("any_peer", "call_local", "reliable")
 func apply_hit_effects(knockback: Vector2):

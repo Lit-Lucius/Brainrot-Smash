@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dw2xdqaldj8kl"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_main"]
-size = Vector2(580, 40)
+size = Vector2(780, 40)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_small"]
 size = Vector2(200, 20)
@@ -12,16 +12,16 @@ size = Vector2(200, 20)
 position = Vector2(556, 260)
 
 [node name="Body" type="ColorRect" parent="MainPlatform" unique_id=1152422608]
-offset_left = -290.0
+offset_left = -390.0
 offset_top = -20.0
-offset_right = 290.0
+offset_right = 390.0
 offset_bottom = 20.0
 color = Color(0.42, 0.38, 0.28, 1)
 
 [node name="TopEdge" type="ColorRect" parent="MainPlatform" unique_id=1152422609]
-offset_left = -290.0
+offset_left = -390.0
 offset_top = -20.0
-offset_right = 290.0
+offset_right = 390.0
 offset_bottom = -12.0
 color = Color(0.62, 0.57, 0.42, 1)
 
@@ -29,7 +29,7 @@ color = Color(0.62, 0.57, 0.42, 1)
 shape = SubResource("RectangleShape2D_main")
 
 [node name="LeftPlatform" type="StaticBody2D" parent="." unique_id=302948572]
-position = Vector2(310, 130)
+position = Vector2(230, 130)
 collision_layer = 2
 collision_mask = 0
 
@@ -52,7 +52,7 @@ one_way_collision = true
 shape = SubResource("RectangleShape2D_small")
 
 [node name="RightPlatform" type="StaticBody2D" parent="." unique_id=302948574]
-position = Vector2(800, 130)
+position = Vector2(882, 130)
 collision_layer = 2
 collision_mask = 0
 
