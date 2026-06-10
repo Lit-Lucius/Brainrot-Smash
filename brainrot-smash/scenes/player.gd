@@ -17,7 +17,7 @@ var _dropping_through: bool = false
 @export var facing: int = 1 # Por defecto mira a la derecha
 var spawn_position: Vector2 # Variable nueva
 @export var SPEED: int = 300
-@export var JUMP_VELOCITY: float = -800.0
+@export var JUMP_VELOCITY: float = -550.0
 @export var bullet_escene: PackedScene 
 
 @export var stocks: int = 3
