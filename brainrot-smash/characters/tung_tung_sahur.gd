@@ -17,18 +17,24 @@ func _ready() -> void:
 		if estocada_area:
 			estocada_area.body_entered.connect(_on_estocada_body_entered)
 
-# --- CENTRALIZACIÓN DEL ATAQUE ESPECIAL VÍA HERENCIA ---
 func ejecutar_ataque_especial() -> void:
 	if not is_multiplayer_authority():
 		return
 
-	# PRIMER TOQUE: Inicia la carga real si no estás haciendo nada más
+	# PRIMER TOQUE: Inicia la carga real
 	if not is_attacking and not is_charging:
 		is_charging = true
+		is_attacking = true # <-- ACTIVAMOS EL ESCUDO AQUÍ
 		charge_time = 0.0
-		Debug.log("Estocada: ¡Carga Iniciada vía ejecutar_ataque_especial()!")
+		
+		# Forzamos a que el personaje se detenga en seco al cargar
+		velocity.x = 0 
+		
+		Debug.log("Estocada: ¡Carga e is_attacking iniciados!")
+		play_if_exists("Carga")
 		return
 
+	# SEGUNDO TOQUE: Si ya estaba cargando, suelta el golpe
 	if is_charging:
 		disparar_estocada_cargada()
 
@@ -40,9 +46,14 @@ func _physics_process(delta: float) -> void:
 	if estocada_area:
 		estocada_area.scale.x = facing
 
-	# La física solo se encarga de acumular el tiempo de fondo y el límite de 4s
+	# La física solo acumula el tiempo de fondo y maneja el límite automático
 	if is_charging and is_multiplayer_authority():
 		charge_time += delta
+		
+		# Quitando 'play_if_exists("Carga")' de aquí evitamos el spam en la física.
+		# La animación ya fue encendida al presionar el botón y se quedará en loop 
+		# SIEMPRE Y CUANDO en player.gd protejas que el 'Idle/Run' no la pisen.
+		
 		if charge_time >= 4.0:
 			disparar_estocada_cargada()
 
@@ -68,7 +79,7 @@ func send_attack_rpc(type: String, dir: String, damage_amount: int = 15):
 	
 	# --- UN SOLO BLOQUE PARA EL ATAQUE NORMAL ---
 	if type == "normal":
-		damage_for_current_attack = 15  # El batazo siempre hace 15
+		damage_for_current_attack = 15 
 		
 		var anim_to_play = "AtaqueBaseLateral"
 		play_if_exists(anim_to_play)
@@ -86,6 +97,10 @@ func send_attack_rpc(type: String, dir: String, damage_amount: int = 15):
 		# Seteamos el daño dinámico que calculó el cliente directamente aquí
 		damage_for_current_attack = damage_amount
 		
+		# --- NUEVO: Ejecutar la animación de impacto de la Estocada por red ---
+		var anim_to_play = "Estocada"
+		play_if_exists(anim_to_play)
+		
 		var sprite_visual = estocada_area.get_node_or_null("Sprite2D") if estocada_area else null
 		if sprite_visual:
 			sprite_visual.show() 
@@ -94,16 +109,29 @@ func send_attack_rpc(type: String, dir: String, damage_amount: int = 15):
 			estocada_area.monitoring = true
 			print("Servidor activa estocada con daño: ", damage_for_current_attack)
 			
-		# Ventana de tiempo activa del golpe
-		await get_tree().create_timer(0.3).timeout
+		# Ventana de tiempo activa del golpe / Duración de la animación
+		if anim_player != null and anim_player.has_animation(anim_to_play):
+			await anim_player.animation_finished
+		else:
+			await get_tree().create_timer(0.3).timeout
 		
 		if multiplayer.is_server() and estocada_area:
-			estocada_area.monitoring = false
+			box_desactivada_segura()
 			
 		if sprite_visual:
 			sprite_visual.hide() 
 			
 	is_attacking = false
+
+# Función auxiliar para apagar colisiones de manera limpia en el server
+func box_desactivada_segura() -> void:
+	if estocada_area:
+		estocada_area.monitoring = false
+
+# --- RPC AUXILIAR DE RESPALDO (Opcional) ---
+@rpc("any_peer", "call_remote", "unreliable")
+func avisar_animacion_carga() -> void:
+	play_if_exists("Carga")
 
 
 # --- SEÑALES DE IMPACTO ---
