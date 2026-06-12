@@ -69,11 +69,11 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0.76666665, 0.93333334),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": [],
-"method": &"encender_hitbox_bate"
+"args": ["BateArea", true],
+"method": &"set_hitbox_monitoring"
 }, {
-"args": [],
-"method": &"apagar_hitbox_bate"
+"args": ["BateArea", false],
+"method": &"set_hitbox_monitoring"
 }]
 }
 
@@ -530,7 +530,6 @@ monitoring = false
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BateArea" index="0" unique_id=103672585]
-visible = false
 position = Vector2(30, -44.999996)
 rotation = 0.6614798
 shape = SubResource("CapsuleShape2D_3prqe")
