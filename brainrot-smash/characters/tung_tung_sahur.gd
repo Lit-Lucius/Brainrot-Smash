@@ -24,7 +24,7 @@ func ejecutar_ataque_especial() -> void:
 	# PRIMER TOQUE: Inicia la carga real
 	if not is_attacking and not is_charging:
 		is_charging = true
-		is_attacking = true # <-- ACTIVAMOS EL ESCUDO AQUÍ
+		is_attacking = true 
 		charge_time = 0.0
 		
 		# Forzamos a que el personaje se detenga en seco al cargar
@@ -41,18 +41,23 @@ func ejecutar_ataque_especial() -> void:
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	
+	# Sistema de seguridad por si el Stun del padre cancela el ataque
+	if is_charging and not is_attacking:
+		is_charging = false
+		charge_time = 0.0
+		return
+	
+	# --- AJUSTE DE POSICIÓN DE HITBOXES SEGÚN EL FACING ---
+	# Usamos el valor absoluto de la posición actual de diseño en tu escena
+	# para calcular dinámicamente si debe ir a la izquierda (-) o derecha (+)
 	if bate_area:
-		bate_area.scale.x = facing
+		bate_area.position.x = abs(bate_area.position.x) * facing
 	if estocada_area:
-		estocada_area.scale.x = facing
+		estocada_area.position.x = abs(estocada_area.position.x) * facing
 
 	# La física solo acumula el tiempo de fondo y maneja el límite automático
 	if is_charging and is_multiplayer_authority():
 		charge_time += delta
-		
-		# Quitando 'play_if_exists("Carga")' de aquí evitamos el spam en la física.
-		# La animación ya fue encendida al presionar el botón y se quedará en loop 
-		# SIEMPRE Y CUANDO en player.gd protejas que el 'Idle/Run' no la pisen.
 		
 		if charge_time >= 4.0:
 			disparar_estocada_cargada()
@@ -88,50 +93,25 @@ func send_attack_rpc(type: String, dir: String, damage_amount: int = 15):
 			await anim_player.animation_finished
 		else:
 			await get_tree().create_timer(0.25).timeout 
-		
-		if multiplayer.is_server():
-			bate_area.monitoring = false
 			
 	# --- UN SOLO BLOQUE PARA EL ATAQUE ESPECIAL ---
 	elif type == "special":
-		# Seteamos el daño dinámico que calculó el cliente directamente aquí
+		# Seteamos el daño dinámico calculado antes de lanzar la animación
 		damage_for_current_attack = damage_amount
 		
-		# --- NUEVO: Ejecutar la animación de impacto de la Estocada por red ---
 		var anim_to_play = "Estocada"
 		play_if_exists(anim_to_play)
 		
-		var sprite_visual = estocada_area.get_node_or_null("Sprite2D") if estocada_area else null
-		if sprite_visual:
-			sprite_visual.show() 
-			
-		if multiplayer.is_server() and estocada_area:
-			estocada_area.monitoring = true
-			print("Servidor activa estocada con daño: ", damage_for_current_attack)
-			
-		# Ventana de tiempo activa del golpe / Duración de la animación
+		# Esperamos a que la animación termine (y ejecute sus claves de hitbox de forma nativa)
 		if anim_player != null and anim_player.has_animation(anim_to_play):
 			await anim_player.animation_finished
 		else:
+			# Respaldo de seguridad por red
 			await get_tree().create_timer(0.3).timeout
-		
-		if multiplayer.is_server() and estocada_area:
-			box_desactivada_segura()
-			
-		if sprite_visual:
-			sprite_visual.hide() 
+			if multiplayer.is_server():
+				set_hitbox_monitoring("EstocadaArea", false)
 			
 	is_attacking = false
-
-# Función auxiliar para apagar colisiones de manera limpia en el server
-func box_desactivada_segura() -> void:
-	if estocada_area:
-		estocada_area.monitoring = false
-
-# --- RPC AUXILIAR DE RESPALDO (Opcional) ---
-@rpc("any_peer", "call_remote", "unreliable")
-func avisar_animacion_carga() -> void:
-	play_if_exists("Carga")
 
 
 # --- SEÑALES DE IMPACTO ---
@@ -149,13 +129,5 @@ func _on_estocada_body_entered(body: Node2D) -> void:
 		print("¡ESTOCADA DETECTADA POR EL SERVIDOR! Daño dinámico aplicado: ", damage_for_current_attack)
 		body.receive_damage(damage_for_current_attack, global_position)
 
-
-# --- SEÑALES DEL ANIMATION PLAYER ---
-
-func encender_hitbox_bate() -> void:
-	if multiplayer.is_server() and bate_area:
-		bate_area.monitoring = true
-
-func apagar_hitbox_bate() -> void:
-	if multiplayer.is_server() and bate_area:
-		bate_area.monitoring = false
+# Nota: Hemos removido encender_hitbox_bate y apagar_hitbox_bate ya que ahora
+# tanto el bate como la estocada usan set_hitbox_monitoring() del padre.
