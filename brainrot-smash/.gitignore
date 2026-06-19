@@ -1,3 +1,26 @@
-# Godot 4+ specific ignores
+# Godot 4+ — caché de importación (se regenera automáticamente)
 .godot/
+
+# Carpetas de exportación por plataforma
 /android/
+/ios/
+/web/
+/windows/
+/linux/
+/macos/
+
+# Configuración de exportación (puede contener claves de firma / credenciales)
+export_presets.cfg
+
+# Binarios exportados
+*.exe
+*.x86_64
+*.x86_32
+*.arm64
+*.arm32
+*.apk
+*.aab
+
+# Archivos basura del sistema operativo
+.DS_Store
+Thumbs.db

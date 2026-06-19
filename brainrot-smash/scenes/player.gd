@@ -1,5 +1,8 @@
 extends CharacterBody2D
-class_name Player # <--- ESTO lo convierte en una clase global
+class_name Player
+
+signal damage_updated(new_damage: int)
+signal stocks_updated(new_stocks: int)
 
 # --- VARIABLES DE NODOS VISUALES ---
 @onready var sprite: Sprite2D = $Sprite2D 
@@ -8,21 +11,22 @@ var _last_position: Vector2 = Vector2.ZERO
 
 # --- VARIABLES DE ESTADO Y ANIMACIÓN ---
 var is_attacking: bool = false
-var was_in_air: bool = false # Para detectar el momento exacto del aterrizaje (Land)
-var is_stunned: bool = false # Bloquea el movimiento horizontal temporalmente al recibir daño
+var is_stunned: bool = false
+var _dropping_through: bool = false
 
 @export var facing: int = 1 # Por defecto mira a la derecha
 var spawn_position: Vector2 # Variable nueva
 @export var SPEED: int = 300
-@export var JUMP_VELOCITY: float = -800.0
+@export var JUMP_VELOCITY: float = -550.0
 @export var bullet_escene: PackedScene 
 
 @export var stocks: int = 3
-@onready var stocks_label: Label = $StocksLabel # Asegúrate de que se llame igual que el nodo
+var damage_percent: int = 0
+@onready var stocks_label: Label = $StocksLabel
 @export var health: int = 100:
 	set(value):
 		health = value
-		if healthbar: # Actualizamos la barra cada vez que cambie la vida
+		if healthbar:
 			healthbar.value = health
 
 @onready var label: Label = $Label
@@ -33,7 +37,11 @@ var spawn_position: Vector2 # Variable nueva
 
 
 func _ready() -> void:
-	pass
+	set_collision_mask_value(2, true)
+	if healthbar:
+		healthbar.visible = false
+	if stocks_label:
+		stocks_label.visible = false
 
 func _physics_process(delta: float) -> void:
 	# --- SECCIÓN A: LÓGICA PARA EL RIVAL (CLON REMOTO) ---
@@ -63,11 +71,13 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("test"):
 		test()
 		
-	# Salto: Al saltar, ponemos explícitamente was_in_air en true para preparar el Land posterior
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
-		was_in_air = true 
-		
+
+	# Drop-through: S mientras está parado en una plataforma atravesable
+	if Input.is_action_just_pressed("bend") and is_on_floor() and not _dropping_through and not is_attacking:
+		_do_drop_through()
+
 	# Detección de Ataques (Modificado)
 	if Input.is_action_just_pressed("attack_normal"):
 		ejecutar_ataque_normal() # <--- Centralizamos aquí
@@ -110,38 +120,22 @@ func update_animations() -> void:
 	if is_attacking:
 		return
 
-	# --- AJUSTE DE TOLERANCIA DE AIRE PARA MULTIJUGADOR ---
-	# Reducimos el margen vertical a 0.1 para que solo se considere "en el suelo" 
-	# si verticalmente está ABSOLUTAMENTE quieto. Así evitamos que confunda la cúspide del salto con el suelo.
-	var en_el_suelo: bool = abs(velocity.y) <= 0.1
-
-	# PRIORIDAD 2: El Aterrizaje (Land)
-	if en_el_suelo and was_in_air:
-		was_in_air = false
-		is_attacking = true 
-		play_if_exists("Land")
-		
-		if anim_player and anim_player.has_animation("Land"):
-			await anim_player.animation_finished
-		else:
-			await get_tree().create_timer(0.15).timeout 
-			
-		is_attacking = false
-		return 
-
-	# PRIORIDAD 3: Lógica de Aire (Jump / Fall)
-	if not en_el_suelo:
-		was_in_air = true 
-		# Si la velocidad es negativa significativa, está subiendo (Jump)
-		if velocity.y < -10.0: 
-			play_if_exists("Jump")
-		# Si la velocidad es positiva (va hacia abajo), está cayendo (Fall)
-		elif velocity.y > 10.0:
-			play_if_exists("Fall")
-	
-	# PRIORIDAD 4: Lógica de Suelo (Run / Idle)
+	# Para el jugador local usamos is_on_floor() (exacto post-move_and_slide).
+	# Para el clon remoto usamos la velocidad sincronizada como aproximación.
+	var en_el_suelo: bool
+	if is_multiplayer_authority():
+		en_el_suelo = is_on_floor()
 	else:
-		was_in_air = false
+		en_el_suelo = abs(velocity.y) < 50.0
+
+	# Lógica de Aire (Jump / Fall)
+	if not en_el_suelo:
+		if velocity.y < -10.0:
+			play_if_exists("Jump")
+		else:
+			play_if_exists("Fall")
+	# Lógica de Suelo (Run / Idle)
+	else:
 		if abs(velocity.x) > 10.0:
 			play_if_exists("Run")
 		else:
@@ -169,8 +163,8 @@ func setup(data: Statics.PlayerData) -> void:
 	if "match_stocks" in Game:
 		stocks = Game.match_stocks
 	else:
-		stocks = 3 # Respaldo por si acaso
-		
+		stocks = 3
+	add_to_group("players")
 	update_stocks_ui()
 	
 @rpc("any_peer")
@@ -203,25 +197,18 @@ func fire(dir: int) -> void:
 func receive_damage(amount: int, attacker_pos: Vector2):
 	if not multiplayer.is_server():
 		return
-		
-	health -= amount
-	update_health_ui.rpc(health)
-	
-	if health <= 0:
-		die()
-	else:
-		# Calculamos si el atacante está a la izquierda o derecha de la víctima
-		var push_direction: float = 1.0
-		if attacker_pos.x > global_position.x:
-			push_direction = -1.0 # El ataque viene desde la derecha, empujamos a la izquierda
-		else:
-			push_direction = 1.0  # El ataque viene desde la izquierda, empujamos a la derecha
-			
-		# Construimos la fuerza exacta usando esa dirección calculada por el Servidor
-		var knockback_force = Vector2(push_direction * 400, -300)
-		
-		# Le avisamos a todos los clientes que apliquen el efecto
-		apply_hit_effects.rpc(knockback_force)
+	if is_stunned:
+		return  # Evita acumular hits durante el stun (bug de hitbox)
+
+	damage_percent += amount
+	update_damage_ui.rpc(damage_percent)
+
+	var push_dir := -1.0 if attacker_pos.x > global_position.x else 1.0
+	# Fuerza base pequeña; crece linealmente con el % acumulado (estilo Smash)
+	var kb_x := 120.0 + damage_percent * 5.5
+	var kb_y := -(80.0 + damage_percent * 2.5)
+	kb_y = maxf(kb_y, -480.0)  # Techo vertical: no vuelan a la luna
+	apply_hit_effects.rpc(Vector2(push_dir * kb_x, kb_y))
 
 @rpc("any_peer", "call_local", "reliable")
 func apply_hit_effects(knockback: Vector2):
@@ -248,34 +235,43 @@ func update_health_ui(new_health: int):
 		return
 	health = new_health
 
+@rpc("any_peer", "call_local", "reliable")
+func update_damage_ui(new_damage: int) -> void:
+	if multiplayer.get_remote_sender_id() != 1 and not multiplayer.is_server():
+		return
+	damage_percent = new_damage
+	damage_updated.emit(new_damage)
+
 func die():
 	if not multiplayer.is_server():
 		return
-	
+
 	stocks -= 1
 	print(name, " ha muerto. Vidas restantes: ", stocks)
-	
+	_broadcast_stocks.rpc(stocks)
+
 	if stocks > 0:
-		health = 100
-		update_health_ui.rpc(health)
-		respawn.rpc(spawn_position, stocks) 
+		respawn.rpc(spawn_position, stocks)
 	else:
-		# ¡Se quedó sin vidas! Le pasamos el nombre del nodo (que es el ID del perdedor)
-		if get_tree().root.has_node("Main"): 
+		if get_tree().root.has_node("Main"):
 			var main_node = get_tree().root.get_node("Main")
 			if main_node.has_method("player_eliminated"):
-				main_node.player_eliminated(self.name) # <-- Enviamos el ID stringificado
+				main_node.player_eliminated(self.name)
 
 @rpc("any_peer", "call_local", "reliable")
-func respawn(pos: Vector2, current_stocks: int = 3): # ---> Añadimos el argumento 'current_stocks'
+func _broadcast_stocks(new_stocks: int) -> void:
+	stocks = new_stocks
+	stocks_updated.emit(new_stocks)
+	update_stocks_ui()
+
+@rpc("any_peer", "call_local", "reliable")
+func respawn(pos: Vector2, current_stocks: int = 3) -> void:
 	global_position = pos
-	velocity = Vector2.ZERO 
-	if healthbar:
-		healthbar.value = 100
-	health = 100
-	
-	# ---> AGREGA ESTAS DOS LÍNEAS AQUÍ:
-	stocks = current_stocks 
+	velocity     = Vector2.ZERO
+	damage_percent = 0
+	stocks       = current_stocks
+	damage_updated.emit(0)
+	stocks_updated.emit(current_stocks)
 	update_stocks_ui()
 	
 func check_attack_direction(type: String):
@@ -317,6 +313,15 @@ func ejecutar_ataque_normal() -> void:
 func ejecutar_ataque_especial() -> void:
 	if not is_attacking:
 		check_attack_direction("special")
+
+func _do_drop_through() -> void:
+	_dropping_through = true
+	set_collision_mask_value(2, false)  # Ignorar plataformas atravesables
+	velocity.y = 80.0  # Pequeño empujón hacia abajo para salir del contacto
+	await get_tree().create_timer(0.4).timeout
+	set_collision_mask_value(2, true)   # Restaurar colisión
+	_dropping_through = false
+
 
 func update_stocks_ui() -> void:
 	if stocks_label:
