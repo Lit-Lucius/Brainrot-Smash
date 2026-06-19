@@ -3,10 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://bf6i4yl05rqly" path="res://scenes/player.tscn" id="1_3prqe"]
 [ext_resource type="Script" uid="uid://oggr7jjexayv" path="res://characters/tung_tung_sahur.gd" id="2_g0rtm"]
 [ext_resource type="Texture2D" uid="uid://cigm5puw2fpdl" path="res://assets/TungTungSahur/TTS Idle.png" id="3_4boba"]
+[ext_resource type="Texture2D" uid="uid://dglobhhg1yauh" path="res://TTS SAtack.png" id="3_tsc6r"]
 [ext_resource type="Texture2D" uid="uid://dn72yjfv6ap3k" path="res://assets/TungTungSahur/TTS Attack.png" id="4_trsos"]
 [ext_resource type="Texture2D" uid="uid://bllvoalwdcdhu" path="res://assets/TungTungSahur/TTS Jump.png" id="5_xbdfx"]
 [ext_resource type="Texture2D" uid="uid://bb1n1s1vxvi5l" path="res://assets/TungTungSahur/TTS Run-Walk.png" id="6_a6lcr"]
-[ext_resource type="Texture2D" uid="uid://t6sttbkwfor" path="res://tralalero-tralala.jpg" id="7_nmjjf"]
 
 [sub_resource type="Animation" id="Animation_3prqe"]
 resource_name = "AtaqueBaseLateral"
@@ -69,11 +69,131 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0.76666665, 0.93333334),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": [],
-"method": &"encender_hitbox_bate"
+"args": ["BateArea", true],
+"method": &"set_hitbox_monitoring"
 }, {
-"args": [],
-"method": &"apagar_hitbox_bate"
+"args": ["BateArea", false],
+"method": &"set_hitbox_monitoring"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_2autm"]
+resource_name = "Carga"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("3_tsc6r")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [4]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:vframes")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:frame")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+
+[sub_resource type="Animation" id="Animation_f26ri"]
+resource_name = "Estocada"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("3_tsc6r")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [4]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:vframes")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:frame")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.16666667, 0.36666667),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [2, 3]
+}
+tracks/4/type = "method"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0.36666667, 0.4),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": ["EstocadaArea", true],
+"method": &"set_hitbox_monitoring"
+}, {
+"args": ["EstocadaArea", false],
+"method": &"set_hitbox_monitoring"
 }]
 }
 
@@ -285,6 +405,57 @@ tracks/3/keys = {
 "values": [2]
 }
 
+[sub_resource type="Animation" id="Animation_it774"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("3_tsc6r")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [4]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:vframes")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:frame")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
 [sub_resource type="Animation" id="Animation_e1krm"]
 resource_name = "Run"
 length = 0.6
@@ -341,10 +512,13 @@ tracks/3/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_trsos"]
 _data = {
 &"AtaqueBaseLateral": SubResource("Animation_3prqe"),
+&"Carga": SubResource("Animation_2autm"),
+&"Estocada": SubResource("Animation_f26ri"),
 &"Fall": SubResource("Animation_nmjjf"),
 &"Idle": SubResource("Animation_4boba"),
 &"Jump": SubResource("Animation_trsos"),
 &"Land": SubResource("Animation_a6lcr"),
+&"RESET": SubResource("Animation_it774"),
 &"Run": SubResource("Animation_e1krm")
 }
 
@@ -359,8 +533,7 @@ script = ExtResource("2_g0rtm")
 bullet_escene = null
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
-texture = ExtResource("4_trsos")
-hframes = 8
+texture = ExtResource("3_tsc6r")
 
 [node name="CollisionShape2D" parent="." index="1" unique_id=1567716938]
 visible = false
@@ -374,7 +547,6 @@ monitoring = false
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BateArea" index="0" unique_id=103672585]
-visible = false
 position = Vector2(30, -44.999996)
 rotation = 0.6614798
 shape = SubResource("CapsuleShape2D_3prqe")
@@ -387,9 +559,11 @@ monitorable = false
 [node name="Sprite2D" type="Sprite2D" parent="EstocadaArea" index="0" unique_id=1189222830]
 position = Vector2(12, -33)
 scale = Vector2(0.042857144, 0.02030456)
-texture = ExtResource("7_nmjjf")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EstocadaArea" index="1" unique_id=1829412386]
 position = Vector2(12, -33)
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_4boba")
+
+[node name="MeleeShape" parent="MeleeHitbox" parent_id_path=PackedInt32Array(302948571) index="0" unique_id=198274631]
+visible = false

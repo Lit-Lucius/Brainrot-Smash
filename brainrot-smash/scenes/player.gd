@@ -326,3 +326,22 @@ func _do_drop_through() -> void:
 func update_stocks_ui() -> void:
 	if stocks_label:
 		stocks_label.text = "❤️ x " + str(stocks)
+
+# --- FUNCIONES CENTRALIZADAS DE HITBOX PARA ANIMATION PLAYER ---
+
+func set_hitbox_monitoring(hitbox_name: String, is_active: bool) -> void:
+	# Solo el servidor debe controlar la activación física de las hitboxes
+	if not multiplayer.is_server():
+		return
+		
+	# Buscamos el nodo de forma segura dentro de la jerarquía de cualquier hijo
+	var hitbox = find_child(hitbox_name, true, false) as Area2D
+	
+	if hitbox:
+		hitbox.monitoring = is_active
+		# Opcional: Si quieres automatizar también que se muestre/oculte un sprite visual dentro de la hitbox
+		var visual = hitbox.get_node_or_null("Sprite2D")
+		if visual:
+			visual.visible = is_active
+	else:
+		push_warning("Advertencia: No se encontró la hitbox '" + hitbox_name + "' en " + name)
