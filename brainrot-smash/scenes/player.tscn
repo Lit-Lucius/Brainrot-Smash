@@ -305,8 +305,8 @@ script = ExtResource("1_g2els")
 bullet_escene = ExtResource("2_dqkch")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1591380935]
-texture = ExtResource("3_idle")
-hframes = 4
+texture = ExtResource("4_atk")
+hframes = 8
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1567716938]
 position = Vector2(0, -35)
