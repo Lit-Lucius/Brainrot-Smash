@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bf6i4yl05rqly"]
 
 [ext_resource type="Script" uid="uid://cusb2nprdj5tl" path="res://scenes/player.gd" id="1_g2els"]
-[ext_resource type="PackedScene" uid="uid://c6ct3m0ujhdwn" path="res://scenes/bullet.tscn" id="2_dqkch"]
 [ext_resource type="Texture2D" uid="uid://cigm5puw2fpdl" path="res://assets/TungTungSahur/TTS Idle.png" id="3_idle"]
 [ext_resource type="Texture2D" uid="uid://dn72yjfv6ap3k" path="res://assets/TungTungSahur/TTS Attack.png" id="4_atk"]
 [ext_resource type="Texture2D" uid="uid://bllvoalwdcdhu" path="res://assets/TungTungSahur/TTS Jump.png" id="5_jmp"]
@@ -302,7 +301,6 @@ size = Vector2(80, 70)
 
 [node name="Player" type="CharacterBody2D" unique_id=787759944]
 script = ExtResource("1_g2els")
-bullet_escene = ExtResource("2_dqkch")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1591380935]
 texture = ExtResource("4_atk")

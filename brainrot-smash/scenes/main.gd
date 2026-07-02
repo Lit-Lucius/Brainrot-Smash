@@ -18,15 +18,14 @@ func _ready() -> void:
 	for i in Game.players.size():
 		var player_data = Game.players[i]
 		var player_inst = player_escene.instantiate()    
-		# IMPORTANTE: El nombre debe ser el ID para que ambas ventanas
-		# reconozcan que están hablando del mismo objeto.
+		
+		# 1. Asignamos el nombre del nodo primero para evitar colisiones de rutas
 		player_inst.name = str(player_data.id)
+		
+		# 2. LO METEMOS AL ÁRBOL INMEDIATAMENTE (Esto despierta el Label, Synchronizer, etc.)
 		players.add_child(player_inst, true)
 		
-		# ¡ESTA LÍNEA ES VITAL!  
-		# Sin esto, el Synchronizer no sabe quién manda.
-		player_inst.set_multiplayer_authority(player_data.id)
-
+		# 3. AHORA QUE EXISTE EN EL MUNDO, le pasamos la posición y corremos el setup de red
 		var spawn_point = spawn_points.get_child(i)
 		player_inst.global_position = spawn_point.global_position
 		player_inst.setup(player_data)
