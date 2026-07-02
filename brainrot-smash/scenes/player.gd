@@ -44,9 +44,8 @@ func _ready() -> void:
 		stocks_label.visible = false
 
 func _physics_process(delta: float) -> void:
-	# --- SECCIÓN A: LÓGICA PARA EL RIVAL (CLON REMOTO) ---
 	if not is_multiplayer_authority():
-		# 1. Calculamos el movimiento real basado en los cambios de posición de red
+
 		var current_pos := global_position
 		
 		# Usamos un lerp (suavizado) para que la velocidad vertical no dé saltos caóticos
@@ -56,38 +55,31 @@ func _physics_process(delta: float) -> void:
 		
 		_last_position = current_pos
 		
-		# 2. Ejecutamos las animaciones del rival de inmediato
 		update_animations()
 		return # Cortamos aquí. El rival NO debe aplicar gravedad manual ni leer inputs locales.
 
-	# --- SECCIÓN B: LÓGICA PARA TU PERSONAJE REAL (CONTROLABLE) ---
 	_last_position = global_position # Guardamos la posición actual para el frame siguiente
 	
-	# 1. Gravedad: Solo la aplica el dueño local (el move_and_slide se encarga de frenarla)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# 2. Control e Inputs Locales
 	if Input.is_action_just_pressed("test"):
 		test()
 		
 	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
-	# Drop-through: S mientras está parado en una plataforma atravesable
 	if Input.is_action_just_pressed("bend") and is_on_floor() and not _dropping_through and not is_attacking:
 		_do_drop_through()
 
 	# Detección de Ataques (Modificado)
 	if Input.is_action_just_pressed("attack_normal"):
-		ejecutar_ataque_normal() # <--- Centralizamos aquí
+		ejecutar_ataque_normal() 
 		
-	# --- CAMBIAR POR ESTO EN PLAYER.GD ---
 	if Input.is_action_just_pressed("attack_special"):
-		ejecutar_ataque_especial() # <--- Ahora es una función que el hijo puede heredar/modificar
+		ejecutar_ataque_especial() 
 
-	# Movimiento Horizontal
-	# Movimiento Horizontal (Solo si NO está aturdido por un golpe)
+
 	if not is_stunned:
 		var direction := Input.get_axis("move_left", "move_right")
 		if direction:
@@ -113,15 +105,11 @@ func update_animations() -> void:
 	if not sprite or not anim_player:
 		return
 
-	# Volteado horizontal basado en la dirección donde mira
 	sprite.flip_h = (facing == -1)
 
-	# PRIORIDAD 1: Si está atacando, el ataque manda. No interrumpimos.
 	if is_attacking:
 		return
 
-	# Para el jugador local usamos is_on_floor() (exacto post-move_and_slide).
-	# Para el clon remoto usamos la velocidad sincronizada como aproximación.
 	var en_el_suelo: bool
 	if is_multiplayer_authority():
 		en_el_suelo = is_on_floor()
@@ -198,7 +186,7 @@ func receive_damage(amount: int, attacker_pos: Vector2):
 	if not multiplayer.is_server():
 		return
 	if is_stunned:
-		return  # Evita acumular hits durante el stun (bug de hitbox)
+		return 
 
 	damage_percent += amount
 	update_damage_ui.rpc(damage_percent)
@@ -212,19 +200,15 @@ func receive_damage(amount: int, attacker_pos: Vector2):
 
 @rpc("any_peer", "call_local", "reliable")
 func apply_hit_effects(knockback: Vector2):
-	# 1. Aplicamos la fuerza física (tanto localmente como al clon remoto)
 	velocity = knockback
 	is_stunned = true
 	is_attacking = false # Cancela cualquier ataque que estuviera haciendo
 	
-	# 2. Activamos el Brillo Rojo usando la propiedad modulate de Godot
 	if sprite:
-		sprite.modulate = Color(2, 0.3, 0.3, 1) # Un rojo intenso (valores > 1 dan efecto glow)
+		sprite.modulate = Color(2, 0.3, 0.3, 1)
 
-	# 3. Esperamos un breve instante (tiempo de stun / parpadeo)
 	await get_tree().create_timer(0.2).timeout
 	
-	# 4. Restauramos el estado normal del personaje
 	if sprite:
 		sprite.modulate = Color.WHITE # Vuelve a sus colores originales
 	is_stunned = false
@@ -306,10 +290,8 @@ func send_attack_rpc(type: String, dir: String, damage_amount: int = 15):
 
 # Comportamiento por defecto del padre: Disparar proyectil
 func ejecutar_ataque_normal() -> void:
-	# Llamamos al RPC de fuego que ya tenías programado
 	fire.rpc_id(1, facing)
 	
-# Comportamiento por defecto del ataque especial para los demás personajes
 func ejecutar_ataque_especial() -> void:
 	if not is_attacking:
 		check_attack_direction("special")
@@ -330,16 +312,13 @@ func update_stocks_ui() -> void:
 # --- FUNCIONES CENTRALIZADAS DE HITBOX PARA ANIMATION PLAYER ---
 
 func set_hitbox_monitoring(hitbox_name: String, is_active: bool) -> void:
-	# Solo el servidor debe controlar la activación física de las hitboxes
 	if not multiplayer.is_server():
 		return
 		
-	# Buscamos el nodo de forma segura dentro de la jerarquía de cualquier hijo
 	var hitbox = find_child(hitbox_name, true, false) as Area2D
 	
 	if hitbox:
 		hitbox.monitoring = is_active
-		# Opcional: Si quieres automatizar también que se muestre/oculte un sprite visual dentro de la hitbox
 		var visual = hitbox.get_node_or_null("Sprite2D")
 		if visual:
 			visual.visible = is_active

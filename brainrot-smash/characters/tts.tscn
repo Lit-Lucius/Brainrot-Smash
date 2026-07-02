@@ -565,5 +565,5 @@ position = Vector2(12, -33)
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_4boba")
 
-[node name="MeleeShape" parent="MeleeHitbox" parent_id_path=PackedInt32Array(302948571) index="0" unique_id=198274631]
+[node name="MeleeHitbox" parent="." index="11" unique_id=302948571]
 visible = false
