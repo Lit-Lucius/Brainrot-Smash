@@ -69,7 +69,7 @@ _data = {
 
 [sub_resource type="Animation" id="Animation_1u2uf"]
 resource_name = "Air"
-length = 0.19999999999999998
+length = 0.2
 loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -279,7 +279,7 @@ tracks/3/keys = {
 
 [sub_resource type="Animation" id="Animation_1rh6o"]
 resource_name = "Jump"
-length = 0.39999999999999997
+length = 0.4
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -384,7 +384,7 @@ tracks/3/keys = {
 
 [sub_resource type="Animation" id="Animation_q2sns"]
 resource_name = "Special Attack (Charge)"
-length = 0.39999999999999997
+length = 0.4
 loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -775,13 +775,10 @@ _data = {
 [node name="Player" unique_id=787759944 instance=ExtResource("1_ca2s6")]
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
-position = Vector2(-18.999998, 0)
+position = Vector2(-24, 0)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("2_75o87")
 hframes = 3
-
-[node name="CollisionShape2D" parent="." index="1" unique_id=1567716938]
-position = Vector2(4, -35)
 
 [node name="AnimationPlayer" parent="." index="8" unique_id=1619745042]
 libraries/ = SubResource("AnimationLibrary_jme54")
@@ -790,3 +787,6 @@ libraries/TTS = SubResource("AnimationLibrary_player")
 
 [node name="MeleeHitbox" parent="." index="9" unique_id=302948571]
 visible = false
+
+[node name="AttackPivot" type="Node2D" parent="." index="10" unique_id=724491262]
+position = Vector2(0, -35)

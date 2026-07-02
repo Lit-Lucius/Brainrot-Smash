@@ -72,7 +72,7 @@ _data = {
 
 [sub_resource type="Animation" id="Animation_vonqi"]
 resource_name = "Air"
-length = 0.19999999999999998
+length = 0.2
 loop_mode = 1
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -281,7 +281,7 @@ tracks/3/keys = {
 
 [sub_resource type="Animation" id="Animation_rvvgj"]
 resource_name = "Jump"
-length = 0.19999999999999998
+length = 0.2
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -438,7 +438,7 @@ tracks/3/keys = {
 
 [sub_resource type="Animation" id="Animation_7bvpq"]
 resource_name = "Special Attack (Kick)"
-length = 0.19999999999999998
+length = 0.2
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -792,3 +792,6 @@ libraries/Global = SubResource("AnimationLibrary_player")
 
 [node name="MeleeHitbox" parent="." index="9" unique_id=302948571]
 visible = false
+
+[node name="AttackPivot" type="Node2D" parent="." index="10" unique_id=1539944995]
+position = Vector2(2, -35)

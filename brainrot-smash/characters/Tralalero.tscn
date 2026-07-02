@@ -369,7 +369,7 @@ _data = {
 
 [sub_resource type="Animation" id="Animation_f5ffl"]
 resource_name = "Air"
-length = 0.39999999999999997
+length = 0.4
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -445,7 +445,7 @@ tracks/5/keys = {
 
 [sub_resource type="Animation" id="Animation_520ao"]
 resource_name = "Attack"
-length = 1.5999999999999999
+length = 1.6
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -825,7 +825,7 @@ tracks/5/keys = {
 
 [sub_resource type="Animation" id="Animation_mqrwm"]
 resource_name = "Special Attack (Charge)"
-length = 0.39999999999999997
+length = 0.4
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -990,6 +990,7 @@ _data = {
 [node name="Player" unique_id=787759944 instance=ExtResource("1_tj67l")]
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
+position = Vector2(-2, 3)
 texture = ExtResource("2_kben1")
 hframes = 4
 
@@ -1004,3 +1005,6 @@ libraries/Tralalero = SubResource("AnimationLibrary_m7alj")
 
 [node name="MeleeHitbox" parent="." index="9" unique_id=302948571]
 visible = false
+
+[node name="AttackPivot" type="Node2D" parent="." index="10" unique_id=2056093038]
+position = Vector2(0, -37)

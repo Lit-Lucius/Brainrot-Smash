@@ -1,7 +1,8 @@
 extends Player
 
-@onready var bate_area: Area2D = $BateArea
-@onready var estocada_area: Area2D = $EstocadaArea
+# Reemplaza tus variables @onready actuales por estas:
+@onready var bate_area: Area2D = $AttackPivot/BateArea
+@onready var estocada_area: Area2D = $AttackPivot/EstocadaArea
 
 # --- VARIABLES PARA EL ATAQUE CARGADO ---
 var charge_time: float = 0.0
@@ -38,15 +39,14 @@ func ejecutar_ataque_especial() -> void:
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	
+	# Sistema de seguridad por si el Stun del padre cancela el ataque
 	if is_charging and not is_attacking:
 		is_charging = false
 		charge_time = 0.0
 		return
-	
-	if bate_area:
-		bate_area.position.x = abs(bate_area.position.x) * facing
-	if estocada_area:
-		estocada_area.position.x = abs(estocada_area.position.x) * facing
+
+	# [¡CÓDIGO ELIMINADO AQUÍ!] Ya no necesitas re-calcular bate_area.position.x ni estocada_area.position.x!
+	# El padre se encarga de voltear el WeaponPivot completo en un solo frame.
 
 	# La física de la carga sigue igual...
 	if is_charging and is_multiplayer_authority():
@@ -78,14 +78,10 @@ func send_attack_rpc(type: String, dir: String, damage_amount: int = 15):
 	if type == "normal":
 		damage_for_current_attack = 15 
 		
-
-		if dir == "left" or facing == -1:
-			facing = -1
-		else:
-			facing = 1
-			
-		if bate_area:
-			bate_area.position.x = abs(bate_area.position.x) * facing
+		# Sincronizamos el facing local con el string que envió el emisor
+		facing = -1 if dir == "left" else 1
+		if has_node("AttackPivot"):
+			get_node("AttackPivot").scale.x = facing
 		
 		var anim_to_play = "AtaqueBaseLateral"
 		play_if_exists(anim_to_play)

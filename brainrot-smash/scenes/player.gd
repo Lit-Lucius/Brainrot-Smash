@@ -44,21 +44,19 @@ func _ready() -> void:
 		stocks_label.visible = false
 
 func _physics_process(delta: float) -> void:
+	# --- SECCIÓN A: LÓGICA PARA EL RIVAL (CLON REMOTO) ---
 	if not is_multiplayer_authority():
-
 		var current_pos := global_position
-		
-		# Usamos un lerp (suavizado) para que la velocidad vertical no dé saltos caóticos
 		var raw_velocity = (current_pos - _last_position) / delta
 		velocity.x = raw_velocity.x
-		velocity.y = lerp(velocity.y, raw_velocity.y, 0.5) # Evita el parpadeo en saltos
-		
+		velocity.y = lerp(velocity.y, raw_velocity.y, 0.5)
 		_last_position = current_pos
 		
 		update_animations()
-		return # Cortamos aquí. El rival NO debe aplicar gravedad manual ni leer inputs locales.
+		return 
 
-	_last_position = global_position # Guardamos la posición actual para el frame siguiente
+	# --- SECCIÓN B: LÓGICA PARA TU PERSONAJE REAL ---
+	_last_position = global_position 
 	
 	if not is_on_floor():
 		velocity += get_gravity() * delta
@@ -72,13 +70,11 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("bend") and is_on_floor() and not _dropping_through and not is_attacking:
 		_do_drop_through()
 
-	# Detección de Ataques (Modificado)
 	if Input.is_action_just_pressed("attack_normal"):
 		ejecutar_ataque_normal() 
 		
 	if Input.is_action_just_pressed("attack_special"):
 		ejecutar_ataque_especial() 
-
 
 	if not is_stunned:
 		var direction := Input.get_axis("move_left", "move_right")
@@ -88,24 +84,21 @@ func _physics_process(delta: float) -> void:
 		else:
 			velocity.x = move_toward(velocity.x, 0, SPEED)
 	else:
-		# Si está aturdido, el roce del suelo va frenando el retroceso poco a poco
 		if is_on_floor():
 			velocity.x = move_toward(velocity.x, 0, SPEED * delta * 10)
 
-	# Aplicamos el movimiento físico en el mundo
 	move_and_slide()
-		
-	# 3. Actualizamos tus propias animaciones locales
 	update_animations()
 
-# NOTA: Recomiendo quitarle el @rpc si lo estabas llamando en cada frame, 
-# ya que el MultiplayerSynchronizer se encarga de enviar los datos de física de fondo.
 func update_animations() -> void:
-	# Si los nodos visuales no están listos o no existen, salimos para evitar crashes
 	if not sprite or not anim_player:
 		return
 
+	# --- ACTUALIZACIÓN GLOBAL DE FACING (Para servidor, cliente y clones) ---
 	sprite.flip_h = (facing == -1)
+	
+	if has_node("AttackPivot"):
+		get_node("AttackPivot").scale.x = facing
 
 	if is_attacking:
 		return
@@ -116,13 +109,11 @@ func update_animations() -> void:
 	else:
 		en_el_suelo = abs(velocity.y) < 50.0
 
-	# Lógica de Aire (Jump / Fall)
 	if not en_el_suelo:
 		if velocity.y < -10.0:
 			play_if_exists("Jump")
 		else:
 			play_if_exists("Fall")
-	# Lógica de Suelo (Run / Idle)
 	else:
 		if abs(velocity.x) > 10.0:
 			play_if_exists("Run")
@@ -315,6 +306,7 @@ func set_hitbox_monitoring(hitbox_name: String, is_active: bool) -> void:
 	if not multiplayer.is_server():
 		return
 		
+	# find_child encuentra el nodo aunque ahora esté metido dentro de "WeaponPivot"
 	var hitbox = find_child(hitbox_name, true, false) as Area2D
 	
 	if hitbox:
@@ -322,5 +314,3 @@ func set_hitbox_monitoring(hitbox_name: String, is_active: bool) -> void:
 		var visual = hitbox.get_node_or_null("Sprite2D")
 		if visual:
 			visual.visible = is_active
-	else:
-		push_warning("Advertencia: No se encontró la hitbox '" + hitbox_name + "' en " + name)
