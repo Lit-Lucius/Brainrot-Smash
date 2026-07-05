@@ -45,7 +45,8 @@ var _last_position: Vector2 = Vector2.ZERO # Utilizado por los clientes para ded
 # Máquina de estados/banderas simples
 var is_attacking: bool = false
 var is_stunned: bool = false
-var _dropping_through: bool = false 
+var _dropping_through: bool = false
+var _damage_lock: bool = false # Evita que UN mismo golpe cuente el daño más de una vez
 
 # --- VARIABLES GLOBALES PARA ATAQUES COMPARTIDOS ---
 var charge_time: float = 0.0
@@ -60,9 +61,17 @@ var anim_fall: String = "Fall"
 var anim_ataque_normal: String = "AtaqueBaseLateral"
 var anim_carga_especial: String = "Carga"
 var anim_disparo_especial: String = "Estocada"
-var dano_base_normal: int = 15
-var dano_min_especial: int = 10
-var dano_max_bono_especial: int = 30
+@export var dano_base_normal: int = 15
+@export var dano_min_especial: int = 10
+@export var dano_max_bono_especial: int = 30
+
+# --- MOTOR DE COMBO GENÉRICO (extraído de tung_tung_sahur.gd) ---
+# Estado compartido de un combo de N golpes encadenables. Los datos concretos
+# (animaciones/daños/duraciones) los define cada personaje y se los pasa a
+# run_combo(); el motor solo administra el timing de encadenado y el buffer.
+var _combo_step: int = 0
+var _combo_active: bool = false   # true desde que arranca un golpe hasta que se cierra la ventana de encadenado
+var _combo_buffered: bool = false
 
 # =============================================================================
 # --- CICLO DE VIDA Y PROCESO FÍSICO ---
@@ -187,12 +196,53 @@ func play_if_exists(anim_name: String) -> void:
 # =============================================================================
 
 ## [EJECUCIÓN: Solo Dueño Local] Disparador del ataque básico.
-## Prepara los strings de dirección de red y envía la orden de ataque al RPC.
+## Envía la orden de ataque al RPC, incluyendo el nombre de la animación a reproducir.
 func ejecutar_ataque_normal() -> void:
 	if not is_multiplayer_authority() or is_charging: return
 	if not is_attacking:
-		var direccion_red = "left" if facing == -1 else "neutral"
-		send_attack_rpc.rpc("normal", direccion_red, dano_base_normal)
+		send_attack_rpc.rpc(anim_ataque_normal, "normal", dano_base_normal)
+
+
+## [EJECUCIÓN: Solo Dueño Local] Motor de combo genérico reutilizable por cualquier
+## personaje con N golpes encadenables. Un personaje hijo llama a esto desde su
+## propio `ejecutar_ataque_normal()` pasándole sus listas de animaciones, daños
+## y duraciones (ver tung_tung_sahur.gd para el caso de uso original).
+func run_combo(anims: Array[String], damages: Array[int], durations: Array[float], buffer_window: float = 0.3) -> void:
+	if not is_multiplayer_authority() or is_charging:
+		return
+	# Mientras el combo esté "activo" (golpe en curso + ventana de gracia),
+	# cualquier click nuevo se guarda para encadenar el siguiente golpe.
+	if _combo_active:
+		_combo_buffered = true
+		return
+	_combo_step = 0
+	_play_combo_step(anims, damages, durations, buffer_window)
+
+
+## [EJECUCIÓN: Solo Dueño Local] Reproduce un paso del combo genérico y decide,
+## al terminar su ventana, si encadena el siguiente paso (click ya bufferizado)
+## o cierra el combo.
+func _play_combo_step(anims: Array[String], damages: Array[int], durations: Array[float], buffer_window: float) -> void:
+	_combo_active = true
+	_combo_buffered = false
+
+	anim_ataque_normal = anims[_combo_step]
+	send_attack_rpc.rpc(anims[_combo_step], "normal", damages[_combo_step])
+
+	# Duración visual del golpe actual
+	await get_tree().create_timer(durations[_combo_step]).timeout
+
+	# Si el jugador YA encadenó durante el golpe, pasamos al siguiente de inmediato
+	# (sin espera extra). Solo damos gracia si todavía no ha llegado un click.
+	if not _combo_buffered:
+		await get_tree().create_timer(buffer_window).timeout
+
+	if _combo_buffered and _combo_step < anims.size() - 1:
+		_combo_step += 1
+		_play_combo_step(anims, damages, durations, buffer_window)
+	else:
+		_combo_step = 0
+		_combo_active = false
 
 
 ## [EJECUCIÓN: Solo Dueño Local] Lógica de doble pulsación para la carga.
@@ -223,7 +273,7 @@ func disparar_ataque_especial_cargado() -> void:
 	var damage_result = dano_min_especial + int((charge_time / 4.0) * dano_max_bono_especial)
 	Debug.log("Cliente despacha ataque especial. Daño calculado: " + str(damage_result))
 	
-	send_attack_rpc.rpc("special", "neutral", damage_result)
+	send_attack_rpc.rpc(anim_disparo_especial, "special", damage_result)
 
 # =============================================================================
 # --- RED / REDESPACHO DE ATAQUES UNIFICADO ---
@@ -233,24 +283,28 @@ func disparar_ataque_especial_cargado() -> void:
 ## Reproduce las animaciones de ataque simultáneamente en todo el mundo y espera su fin.
 ## Incluye un bucle de limpieza automática que apaga las áreas de daño al concluir.
 @rpc("any_peer", "call_local", "reliable")
-func send_attack_rpc(type: String, _dir: String, damage_amount: int):
+func send_attack_rpc(anim_name: String, tipo: String, damage_amount: int):
 	is_attacking = true
 	damage_for_current_attack = damage_amount
-	
-	# Determina qué animación reproducir basándose en la etiqueta de red.
-	var anim_to_play = anim_ataque_normal if type == "normal" else anim_disparo_especial
-	play_if_exists(anim_to_play)
-	
+
+	# El nombre de la animación viaja directo por el RPC (en vez de leerse de una
+	# variable local) para que TODAS las pantallas reproduzcan exactamente el
+	# mismo golpe, incluso durante un combo donde cada paso usa una animación
+	# distinta — una variable local solo se actualiza en la máquina del dueño.
+	play_if_exists(anim_name)
+
 	# Hilo de espera (Awaits) para bloquear el estado "is_attacking" mientras dure la acción.
-	if anim_player != null and anim_player.has_animation(anim_to_play):
+	if anim_player != null and anim_player.has_animation(anim_name):
 		await anim_player.animation_finished
 	else:
-		var tiempo_espera = 0.25 if type == "normal" else 0.3
+		var tiempo_espera = 0.25 if tipo == "normal" else 0.3
 		await get_tree().create_timer(tiempo_espera).timeout
 	
-	# SEGURIDAD SERVIDOR: Apaga automáticamente TODO Area2D que viva en el AttackPivot.
-	# Así tu equipo no tiene que preocuparse por apagar hitboxes de forma manual en el código.
-	if multiplayer.is_server() and has_node("AttackPivot"):
+	# SEGURIDAD: Apaga automáticamente TODO Area2D que viva en el AttackPivot, en
+	# CADA copia local (ya no solo el servidor, ahora que cada dueño detecta sus
+	# propios golpes). Así tu equipo no tiene que preocuparse por apagar hitboxes
+	# de forma manual en el código.
+	if has_node("AttackPivot"):
 		for hitbox in get_node("AttackPivot").get_children():
 			if hitbox is Area2D:
 				set_hitbox_monitoring(hitbox.name, false)
@@ -266,7 +320,12 @@ func send_attack_rpc(type: String, _dir: String, damage_amount: int):
 ## e instruye a los clientes a aplicar los efectos de impacto.
 func receive_damage(amount: int, attacker_pos: Vector2) -> void:
 	if not multiplayer.is_server(): return
-	if is_stunned: return # Anti-wobbling: No puedes ser golpeado mientras estés en hitstun
+	# Anti-stacking: bloquea solo un instante muy corto (evita que UN mismo golpe
+	# cuente varias veces por re-triggers de física), pero NO bloquea golpes
+	# legítimos posteriores de un combo aunque el personaje siga en hitstun.
+	if _damage_lock: return
+	_damage_lock = true
+	get_tree().create_timer(0.1).timeout.connect(func() -> void: _damage_lock = false)
 
 	# Acumula daño en el servidor y sincroniza la UI de todos.
 	damage_percent += amount
@@ -395,16 +454,52 @@ func _do_drop_through() -> void:
 	_dropping_through = false
 
 
-## [EJECUCIÓN: Solo Servidor] Enciende o apaga el monitoreo de físicas e impactos de un área.
+## [EJECUCIÓN: Todos] Enciende o apaga el monitoreo de físicas e impactos de un área.
 ## Es la API centralizada diseñada para ser llamada desde las claves (keyframes) del AnimationPlayer.
+## Corre en CADA copia local (dueño, servidor, espectadores) para que el propio
+## atacante detecte el golpe en su pantalla sin depender de la red.
 func set_hitbox_monitoring(hitbox_name: String, is_active: bool) -> void:
-	if not multiplayer.is_server(): return
-	
 	# Buscador recursivo: Localiza el Area2D en los hijos sin importar qué tan profundo esté.
 	var hitbox = find_child(hitbox_name, true, false) as Area2D
 	if hitbox:
 		hitbox.monitoring = is_active
-		
+
 		# Si la hitbox tiene un indicador visual (Sprite2D de debug), lo oculta o muestra en sincronía.
 		var visual = hitbox.get_node_or_null("Sprite2D")
 		if visual: visual.visible = is_active
+
+
+## [EJECUCIÓN: Solo Dueño Local] El propio atacante reporta un golpe conectado.
+## Si somos el servidor, aplica el daño de inmediato (como siempre). Si somos
+## un cliente, muestra una vista previa cosmética instantánea en nuestra pantalla
+## (sin esperar red) y le pide al servidor que confirme y transmita el golpe real
+## al resto de los jugadores. Evita el desfase de ping para quien no es host.
+func report_hit(target: Node, amount: int) -> void:
+	if not target or not target.has_method("receive_damage"):
+		return
+	if multiplayer.is_server():
+		target.receive_damage(amount, global_position)
+	else:
+		if target.has_method("preview_hit"):
+			target.preview_hit()
+		_request_apply_damage.rpc_id(1, target.get_path(), amount, global_position)
+
+
+## [EJECUCIÓN: RPC - Solo Servidor] Recibe el reporte de golpe de un cliente y,
+## confiando en su cálculo (ver report_hit), aplica el daño real de forma autoritativa.
+@rpc("any_peer", "reliable")
+func _request_apply_damage(target_path: NodePath, amount: int, attacker_pos: Vector2) -> void:
+	if not multiplayer.is_server(): return
+	var target := get_node_or_null(target_path)
+	if target and target.has_method("receive_damage"):
+		target.receive_damage(amount, attacker_pos)
+
+
+## [EJECUCIÓN: Local] Vista previa cosmética e instantánea de haber sido golpeado,
+## solo visible en la pantalla del atacante mientras espera la confirmación real
+## del servidor. No toca física ni estados de red (eso lo hace apply_hit_effects).
+func preview_hit() -> void:
+	if not sprite: return
+	sprite.modulate = Color(2, 0.3, 0.3, 1)
+	var tw := create_tween()
+	tw.tween_property(sprite, "modulate", Color.WHITE, 0.15)
