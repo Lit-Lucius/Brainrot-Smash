@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://bf6i4yl05rqly" path="res://scenes/player.tscn" id="1_ca2s6"]
 [ext_resource type="Texture2D" uid="uid://b2s22uyg6ad7n" path="res://Animaciones/Popeye/Popeye Idle.png" id="2_75o87"]
+[ext_resource type="Script" uid="uid://ch86sioxrc2ux" path="res://characters/popeye.gd" id="2_pdx72"]
 [ext_resource type="Texture2D" uid="uid://dq88o5l5aahj" path="res://Animaciones/Popeye/Popeye Jump.png" id="3_pdx72"]
 [ext_resource type="Texture2D" uid="uid://baxphxuk4nqia" path="res://Animaciones/Popeye/Popeye Attack.png" id="4_maldy"]
 [ext_resource type="Texture2D" uid="uid://b8k5fta7qcsqx" path="res://Animaciones/Popeye/Popeye Walk.png" id="5_hblto"]
@@ -459,7 +460,7 @@ tracks/3/keys = {
 
 [sub_resource type="Animation" id="Animation_e25py"]
 resource_name = "Special Attack (Punch)"
-length = 0.1
+length = 0.4
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -811,11 +812,18 @@ _data = {
 &"Run": SubResource("Animation_Run")
 }
 
+[sub_resource type="CircleShape2D" id="CircleShape2D_g4v7s"]
+radius = 7.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_57qmd"]
+radius = 5.999998
+height = 18.000004
+
 [node name="Player" unique_id=787759944 instance=ExtResource("1_ca2s6")]
 script = ExtResource("20_script")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
-position = Vector2(-24, 0)
+position = Vector2(-22.999998, -0.99999994)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("2_75o87")
 hframes = 3
