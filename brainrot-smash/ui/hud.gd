@@ -106,7 +106,7 @@ func _build_player_panel(parent: Control, data: Statics.PlayerData,
 	left.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	row.add_child(left)
 
-	# Retrato: anillo de color → círculo oscuro → número de jugador
+	# Retrato: anillo de color → círculo oscuro → foto del personaje
 	var PSIZE := 56
 	var ring_s := StyleBoxFlat.new()
 	ring_s.bg_color = color
@@ -126,16 +126,16 @@ func _build_player_panel(parent: Control, data: Statics.PlayerData,
 	circle.offset_right = -4; circle.offset_bottom = -4
 	ring.add_child(circle)
 
-	var plabel := Label.new()
-	plabel.text = "P%d" % (idx + 1)
-	plabel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	plabel.vertical_alignment   = VERTICAL_ALIGNMENT_CENTER
-	plabel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	plabel.add_theme_font_size_override("font_size", 19)
-	plabel.add_theme_color_override("font_color", Color.WHITE)
-	plabel.add_theme_constant_override("outline_size", 3)
-	plabel.add_theme_color_override("font_outline_color", Color.BLACK)
-	circle.add_child(plabel)
+	var char_data: Dictionary = CharacterSelectScreen.CHARACTERS[
+		clampi(data.character, 0, CharacterSelectScreen.CHARACTERS.size() - 1)
+	]
+	var face := TextureRect.new()
+	face.texture = load(char_data.texture_path) as Texture2D
+	face.set_anchors_preset(Control.PRESET_FULL_RECT)
+	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	face.expand_mode = TextureRect.EXPAND_FIT_HEIGHT
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	circle.add_child(face)
 
 	# Nombre del jugador
 	var nlabel := Label.new()

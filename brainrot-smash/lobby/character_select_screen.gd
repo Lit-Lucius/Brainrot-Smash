@@ -7,32 +7,32 @@ const SLOT_SIZE: int = 130
 const CHARACTERS: Array = [
 	{
 		"name": "Tung Tung Sahur",
-		"texture_path": "res://assets/TungTungSahur/TTS Idle.png",
+		"texture_path": "res://MiniFaces/TTS.jpeg",
 		"locked": false,
 	},
 	{
 		"name": "CadCCesito",
-		"texture_path": "res://spritephoto/images.png",
+		"texture_path": "res://MiniFaces/cadCCesito.jpeg",
 		"locked": false,
 	},
 	{
 		"name": "Tralalero",
-		"texture_path": "res://spritephoto/images.png",
+		"texture_path": "res://MiniFaces/Tralalero.jpeg",
 		"locked": false,
 	},
 	{
 		"name": "Popeye",
-		"texture_path": "res://spritephoto/images.png",
+		"texture_path": "res://MiniFaces/Popeye.jpeg",
 		"locked": false,
 	},
 	{
 		"name": "Capuccino",
-		"texture_path": "res://spritephoto/images.png",
+		"texture_path": "res://MiniFaces/Capuccino.jpeg",
 		"locked": false,
 	},
 	{
 		"name": "Adán",
-		"texture_path": "res://spritephoto/images.png",
+		"texture_path": "res://MiniFaces/Adan.jpeg",
 		"locked": false,
 	},
 ]
