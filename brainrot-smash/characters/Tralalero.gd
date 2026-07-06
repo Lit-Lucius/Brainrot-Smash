@@ -4,8 +4,15 @@ extends Player
 
 var prefijo: String = "Tralalero/"
 
+# =============================================================================
+# --- COMBO DE 3 GOLPES ---
+# =============================================================================
+const COMBO_ANIMS: Array[String] = ["Tralalero/Golpe1", "Tralalero/Golpe2", "Tralalero/Golpe3"]
+const COMBO_DURATIONS: Array[float] = [0.18, 0.18, 0.24]
+const COMBO_DAMAGE: Array[int] = [6, 7, 9]
+const COMBO_BUFFER_WINDOW: float = 0.3
+
 func _ready() -> void:
-	anim_ataque_normal = prefijo + "Attack"
 	anim_carga_especial = prefijo + "Special Attack (Charge)"
 	anim_disparo_especial = prefijo + "Special Attack (Jumping spin)"
 
@@ -32,6 +39,12 @@ func setup(data: Statics.PlayerData) -> void:
 	if is_multiplayer_authority():
 		if area_golpe:
 			area_golpe.body_entered.connect(_on_area_golpe_body_entered)
+
+
+# Sobrescribe el ataque normal del padre (un solo golpe) por el combo de 3,
+# reusando el motor compartido de player.gd.
+func ejecutar_ataque_normal() -> void:
+	run_combo(COMBO_ANIMS, COMBO_DAMAGE, COMBO_DURATIONS, COMBO_BUFFER_WINDOW)
 
 
 func _on_area_golpe_body_entered(body: Node2D) -> void:
