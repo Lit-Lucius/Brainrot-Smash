@@ -1,39 +1,48 @@
 extends Player
 
-@onready var area_golpe: Area2D = $AttackPivot/AreaGolpe
+# 1. Trae tus áreas de la escena arrastrándolas con CTRL presionado hacia aquí:
+@onready var golpe_basico_area: Area2D = $AttackPivot/area_punho_popeye
+@onready var especial_cargado_area: Area2D = $AttackPivot/area_cargado_popeye
 
+# Creamos una variable con tu prefijo para usarla fácilmente
 var prefijo: String = "Popeye/"
 
 func _ready() -> void:
-	anim_ataque_normal = prefijo + "Attack"
-	anim_carga_especial = prefijo + "Special Attack (Charge)"
-	anim_disparo_especial = prefijo + "Special Attack (Punch)"
-
+	# Concatenamos el prefijo a tus ataques
+	anim_ataque_normal = prefijo + "Attack"  
+	anim_carga_especial = prefijo + "Special Attack (Charge)"             
+	anim_disparo_especial = prefijo + "Special Attack (Punch)"  
+	
+	# Cambiamos TAMBIÉN las de movimiento que usa el padre:
 	anim_idle = prefijo + "Idle"
-	anim_run = prefijo + "Run"
+	anim_run = prefijo + "Run"  # El panda usa 'Walk' en vez de 'Run'
 	anim_jump = prefijo + "Jump"
 	anim_fall = prefijo + "Fall"
+	
+	dano_base_normal = 10         
+	dano_min_especial = 7         
+	dano_max_bono_especial = 40   
+	
+	super._ready() 
+	
+	if multiplayer.is_server():
+		if golpe_basico_area:
+			golpe_basico_area.body_entered.connect(_on_golpe_basico_body_entered)
+		if especial_cargado_area:
+			especial_cargado_area.body_entered.connect(_on_especial_cargado_body_entered)
 
-	SPEED = 270
-	dano_base_normal = 16
-	dano_min_especial = 12
-	dano_max_bono_especial = 45
+# =============================================================================
+# --- 5. DETECTORES DE IMPACTO ---
+# =============================================================================
 
-	super._ready()
-
-
-# setup() se llama DESPUÉS de _ready(), una vez que main.gd ya asignó la
-# autoridad de red real. Igual que en TTS/CadCCesito: conectar esto en
-# _ready() no funcionaría para el cliente que se une (is_multiplayer_authority()
-# todavía estaría evaluando contra el dueño por defecto).
-func setup(data: Statics.PlayerData) -> void:
-	super.setup(data)
-
-	if is_multiplayer_authority():
-		if area_golpe:
-			area_golpe.body_entered.connect(_on_area_golpe_body_entered)
-
-
-func _on_area_golpe_body_entered(body: Node2D) -> void:
+func _on_golpe_basico_body_entered(body: Node2D) -> void:
 	if body == self: return
-	report_hit(body, damage_for_current_attack)
+	if body.has_method("receive_damage"):
+		# El padre maneja el daño correcto automáticamente gracias a 'damage_for_current_attack'
+		body.receive_damage(damage_for_current_attack, global_position)
+
+
+func _on_especial_cargado_body_entered(body: Node2D) -> void:
+	if body == self: return
+	if body.has_method("receive_damage"):
+		body.receive_damage(damage_for_current_attack, global_position)
