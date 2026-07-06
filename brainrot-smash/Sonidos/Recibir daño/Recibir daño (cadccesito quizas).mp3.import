@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://da88g34s8jcut"
+path="res://.godot/imported/Recibir daño (cadccesito quizas).mp3-6e7a946e7fcafb3766dc6a4a27925e24.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Recibir daño/Recibir daño (cadccesito quizas).mp3"
+dest_files=["res://.godot/imported/Recibir daño (cadccesito quizas).mp3-6e7a946e7fcafb3766dc6a4a27925e24.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://d38kmkkg4u7he"
+path="res://.godot/imported/Boton pequeño.mp3-6b9975510a2dc8142481416e8631f6bc.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Botones/Boton pequeño.mp3"
+dest_files=["res://.godot/imported/Boton pequeño.mp3-6b9975510a2dc8142481416e8631f6bc.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

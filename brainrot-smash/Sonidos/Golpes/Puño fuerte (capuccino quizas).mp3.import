@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dknfpxt2rx63g"
+path="res://.godot/imported/Puño fuerte (capuccino quizas).mp3-74ef4fe07348e065e878c86cfee36d41.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Golpes/Puño fuerte (capuccino quizas).mp3"
+dest_files=["res://.godot/imported/Puño fuerte (capuccino quizas).mp3-74ef4fe07348e065e878c86cfee36d41.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

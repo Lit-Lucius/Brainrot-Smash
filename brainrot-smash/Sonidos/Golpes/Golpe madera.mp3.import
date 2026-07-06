@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bt6mg2k7sa0lo"
+path="res://.godot/imported/Golpe madera.mp3-971cfeff2d75365d86289798af5fde3e.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Golpes/Golpe madera.mp3"
+dest_files=["res://.godot/imported/Golpe madera.mp3-971cfeff2d75365d86289798af5fde3e.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://bil7nn2agwxo5"
+path="res://.godot/imported/Boton grande.mp3-3d74e7588384d6b298636e108cf5557d.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Botones/Boton grande.mp3"
+dest_files=["res://.godot/imported/Boton grande.mp3-3d74e7588384d6b298636e108cf5557d.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cposaym80src4"
+path="res://.godot/imported/Recibir daño robotico (no se cual).mp3-903435786a15a075b447ee6c2ff1f2a5.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Recibir daño/Recibir daño robotico (no se cual).mp3"
+dest_files=["res://.godot/imported/Recibir daño robotico (no se cual).mp3-903435786a15a075b447ee6c2ff1f2a5.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

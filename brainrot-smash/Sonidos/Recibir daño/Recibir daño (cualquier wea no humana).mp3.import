@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b4i525yynhvxt"
+path="res://.godot/imported/Recibir daño (cualquier wea no humana).mp3-11dff10650a3ba70ea31f79047a823ac.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Recibir daño/Recibir daño (cualquier wea no humana).mp3"
+dest_files=["res://.godot/imported/Recibir daño (cualquier wea no humana).mp3-11dff10650a3ba70ea31f79047a823ac.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
