@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://bf6i4yl05rqly" path="res://scenes/player.tscn" id="1_ca2s6"]
 [ext_resource type="Texture2D" uid="uid://b2s22uyg6ad7n" path="res://Animaciones/Popeye/Popeye Idle.png" id="2_75o87"]
-[ext_resource type="Script" uid="uid://ch86sioxrc2ux" path="res://characters/popeye.gd" id="2_pdx72"]
 [ext_resource type="Texture2D" uid="uid://dq88o5l5aahj" path="res://Animaciones/Popeye/Popeye Jump.png" id="3_pdx72"]
 [ext_resource type="Texture2D" uid="uid://baxphxuk4nqia" path="res://Animaciones/Popeye/Popeye Attack.png" id="4_maldy"]
 [ext_resource type="Texture2D" uid="uid://b8k5fta7qcsqx" path="res://Animaciones/Popeye/Popeye Walk.png" id="5_hblto"]
@@ -126,9 +125,9 @@ tracks/3/keys = {
 "values": [4, 5]
 }
 
-[sub_resource type="Animation" id="Animation_p7w77"]
-resource_name = "Attack"
-length = 1.8
+[sub_resource type="Animation" id="Animation_pop_golpe1"]
+resource_name = "Golpe1"
+length = 0.18
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -172,10 +171,10 @@ tracks/3/path = NodePath("Sprite2D:frame")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8, 1, 1.2, 1.4, 1.6),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.06, 0.12),
+"transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [0, 1, 2, 3, 4, 5, 6, 7, 8]
+"values": [0, 1, 2]
 }
 tracks/4/type = "method"
 tracks/4/imported = false
@@ -184,7 +183,145 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.8, 1.0),
+"times": PackedFloat32Array(0.06, 0.14),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": ["AreaGolpe", true],
+"method": &"set_hitbox_monitoring"
+}, {
+"args": ["AreaGolpe", false],
+"method": &"set_hitbox_monitoring"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_pop_golpe2"]
+resource_name = "Golpe2"
+length = 0.18
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("4_maldy")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [9]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:vframes")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:frame")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.06, 0.12),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [3, 4, 5]
+}
+tracks/4/type = "method"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0.06, 0.14),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": ["AreaGolpe", true],
+"method": &"set_hitbox_monitoring"
+}, {
+"args": ["AreaGolpe", false],
+"method": &"set_hitbox_monitoring"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_pop_golpe3"]
+resource_name = "Golpe3"
+length = 0.24
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("4_maldy")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [9]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:vframes")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:frame")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.08, 0.16),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [6, 7, 8]
+}
+tracks/4/type = "method"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0.08, 0.2),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
 "args": ["AreaGolpe", true],
@@ -530,8 +667,10 @@ tracks/4/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_le8sj"]
 _data = {
 &"Air": SubResource("Animation_1u2uf"),
-&"Attack": SubResource("Animation_p7w77"),
 &"Fall": SubResource("Animation_rg43u"),
+&"Golpe1": SubResource("Animation_pop_golpe1"),
+&"Golpe2": SubResource("Animation_pop_golpe2"),
+&"Golpe3": SubResource("Animation_pop_golpe3"),
 &"Idle": SubResource("Animation_mdoso"),
 &"Jump": SubResource("Animation_1rh6o"),
 &"Run": SubResource("Animation_rxdmn"),
