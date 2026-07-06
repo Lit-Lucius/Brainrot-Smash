@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://6mxtqnxm4q32" path="res://scenes/main.gd" id="1_o5qli"]
 [ext_resource type="PackedScene" uid="uid://dw2xdqaldj8kl" path="res://scenes/floor.tscn" id="2_0wfyh"]
-[ext_resource type="PackedScene" uid="uid://bs251kapr6qc4" path="res://characters/Popeye.tscn" id="2_sugp2"]
+[ext_resource type="PackedScene" uid="uid://ng0tntqy8i1" path="res://characters/tts.tscn" id="2_sugp2"]
 
 [node name="Main" type="Node2D" unique_id=345984149]
 script = ExtResource("1_o5qli")
