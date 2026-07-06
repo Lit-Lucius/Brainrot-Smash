@@ -125,75 +125,6 @@ tracks/3/keys = {
 "values": [3, 4]
 }
 
-[sub_resource type="Animation" id="Animation_puno"]
-resource_name = "Puno"
-length = 0.22
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:texture")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [ExtResource("4_wiadm")]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D:hframes")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [9]
-}
-tracks/2/type = "value"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("Sprite2D:vframes")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [1]
-}
-tracks/3/type = "value"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath("Sprite2D:frame")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.07, 0.14),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 1,
-"values": [0, 1, 2]
-}
-tracks/4/type = "method"
-tracks/4/imported = false
-tracks/4/enabled = true
-tracks/4/path = NodePath(".")
-tracks/4/interp = 1
-tracks/4/loop_wrap = true
-tracks/4/keys = {
-"times": PackedFloat32Array(0.07, 0.17),
-"transitions": PackedFloat32Array(1, 1),
-"values": [{
-"args": ["area_punho_panda", true],
-"method": &"set_hitbox_monitoring"
-}, {
-"args": ["area_punho_panda", false],
-"method": &"set_hitbox_monitoring"
-}]
-}
-
 [sub_resource type="Animation" id="Animation_cabezazo"]
 resource_name = "Cabezazo"
 length = 0.22
@@ -252,20 +183,20 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.07, 0.17),
+"times": PackedFloat32Array(0.1416, 0.1998),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": ["area_punho_panda", true],
+"args": ["area_cabeza_panda", true],
 "method": &"set_hitbox_monitoring"
 }, {
-"args": ["area_punho_panda", false],
+"args": ["area_cabeza_panda", false],
 "method": &"set_hitbox_monitoring"
 }]
 }
 
 [sub_resource type="Animation" id="Animation_cola"]
 resource_name = "Cola"
-length = 0.29
+length = 0.3
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -321,13 +252,13 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.1, 0.24),
+"times": PackedFloat32Array(0.0042, 0.0611),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": ["area_punho_panda", true],
+"args": ["area_cola_panda", true],
 "method": &"set_hitbox_monitoring"
 }, {
-"args": ["area_punho_panda", false],
+"args": ["area_cola_panda", false],
 "method": &"set_hitbox_monitoring"
 }]
 }
@@ -424,6 +355,7 @@ tracks/3/keys = {
 "update": 1,
 "values": [0, 1, 2, 3]
 }
+
 [sub_resource type="Animation" id="Animation_jrjib"]
 resource_name = "Jump"
 length = 0.3
@@ -475,6 +407,76 @@ tracks/3/keys = {
 "update": 1,
 "values": [0, 1, 2]
 }
+
+[sub_resource type="Animation" id="Animation_puno"]
+resource_name = "Puno"
+length = 0.22
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("4_wiadm")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [9]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:vframes")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:frame")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.07, 0.14),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0, 1, 2]
+}
+tracks/4/type = "method"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0.0736, 0.1388),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": ["area_punho_panda", true],
+"method": &"set_hitbox_monitoring"
+}, {
+"args": ["area_punho_panda", false],
+"method": &"set_hitbox_monitoring"
+}]
+}
+
 [sub_resource type="Animation" id="Animation_yqrsh"]
 resource_name = "Special Attack (Charge)"
 length = 0.2
@@ -526,6 +528,7 @@ tracks/3/keys = {
 "update": 1,
 "values": [0, 1]
 }
+
 [sub_resource type="Animation" id="Animation_0jtht"]
 resource_name = "Special Attack (Power)"
 length = 0.53333336
@@ -994,13 +997,16 @@ height = 32.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g4v7s"]
 size = Vector2(55, 49)
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_d0u6y"]
+radius = 19.0
+height = 56.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_57qmd"]
+radius = 13.0
+height = 38.0
+
 [node name="Player" unique_id=787759944 instance=ExtResource("1_0rqqw")]
 script = ExtResource("2_eu4lr")
-stocks = null
-health = null
-SPEED = null
-JUMP_VELOCITY = null
-facing = null
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
 position = Vector2(-6, 0)
@@ -1010,8 +1016,10 @@ hframes = 4
 [node name="CollisionShape2D" parent="." index="1" unique_id=1567716938]
 visible = false
 position = Vector2(9, -34)
-rotation = 0.0
 shape = SubResource("CapsuleShape2D_el7bx")
+
+[node name="HealthBar" parent="." index="6" unique_id=538936812]
+visible = false
 
 [node name="AnimationPlayer" parent="." index="8" unique_id=1619745042]
 libraries/ = SubResource("AnimationLibrary_3xyl4")
@@ -1025,13 +1033,33 @@ visible = false
 position = Vector2(0, -33)
 
 [node name="area_punho_panda" type="Area2D" parent="AttackPivot" index="0" unique_id=1062570793]
+visible = false
+monitoring = false
 
 [node name="CollisionShape2d" type="CollisionShape2D" parent="AttackPivot/area_punho_panda" index="0" unique_id=1377671171]
 position = Vector2(48, 7)
 shape = SubResource("CapsuleShape2D_g4v7s")
 
 [node name="area_screamer_panda" type="Area2D" parent="AttackPivot" index="1" unique_id=2126809484]
+visible = false
+monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/area_screamer_panda" index="0" unique_id=219871457]
 position = Vector2(68.5, -3.5)
 shape = SubResource("RectangleShape2D_g4v7s")
+
+[node name="area_cabeza_panda" type="Area2D" parent="AttackPivot" index="2" unique_id=1568612697]
+visible = false
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/area_cabeza_panda" index="0" unique_id=538029789]
+position = Vector2(4, -36)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_d0u6y")
+
+[node name="area_cola_panda" type="Area2D" parent="AttackPivot" index="3" unique_id=1584823996]
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/area_cola_panda" index="0" unique_id=1260755187]
+position = Vector2(37, -20)
+shape = SubResource("CapsuleShape2D_57qmd")

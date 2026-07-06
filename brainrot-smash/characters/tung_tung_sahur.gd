@@ -34,6 +34,7 @@ func setup(data: Statics.PlayerData) -> void:
 			bate_area.body_entered.connect(_on_bate_body_entered)
 		if estocada_area:
 			estocada_area.body_entered.connect(_on_estocada_body_entered)
+			
 
 
 # Sobrescribe el ataque normal del padre (un solo golpe) por un combo de 3,
