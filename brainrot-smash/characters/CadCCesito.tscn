@@ -996,6 +996,11 @@ size = Vector2(55, 49)
 
 [node name="Player" unique_id=787759944 instance=ExtResource("1_0rqqw")]
 script = ExtResource("2_eu4lr")
+stocks = null
+health = null
+SPEED = null
+JUMP_VELOCITY = null
+facing = null
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
 position = Vector2(-6, 0)
