@@ -3,6 +3,8 @@ extends Player
 # 1. Trae tus áreas de la escena arrastrándolas con CTRL presionado hacia aquí:
 @onready var golpe_basico_area: Area2D = $AttackPivot/area_punho_panda
 @onready var especial_cargado_area: Area2D = $AttackPivot/area_screamer_panda
+@onready var golpe_cabeza_area: Area2D = $AttackPivot/area_cabeza_panda
+@onready var golpe_cola_area: Area2D = $AttackPivot/area_cola_panda
 
 # Creamos una variable con tu prefijo para usarla fácilmente
 var prefijo: String = "CadCCesito/"
@@ -48,6 +50,10 @@ func setup(data: Statics.PlayerData) -> void:
 			golpe_basico_area.body_entered.connect(_on_golpe_basico_body_entered)
 		if especial_cargado_area:
 			especial_cargado_area.body_entered.connect(_on_especial_cargado_body_entered)
+		if golpe_cabeza_area:
+			golpe_cabeza_area.body_entered.connect(_on_golpe_cabeza_body_entered)
+		if golpe_cola_area:
+			golpe_cola_area.body_entered.connect(_on_golpe_cola_body_entered)
 
 
 # Sobrescribe el ataque normal del padre (un solo golpe) por el combo de 3
@@ -63,7 +69,14 @@ func _on_golpe_basico_body_entered(body: Node2D) -> void:
 	if body == self: return
 	report_hit(body, damage_for_current_attack)
 
-
 func _on_especial_cargado_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
+	
+func _on_golpe_cabeza_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
+	
+func _on_golpe_cola_body_entered(body: Node2D) -> void:
 	if body == self: return
 	report_hit(body, damage_for_current_attack)
