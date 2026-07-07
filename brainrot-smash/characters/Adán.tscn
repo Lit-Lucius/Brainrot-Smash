@@ -10,14 +10,11 @@
 [ext_resource type="Texture2D" uid="uid://bllvoalwdcdhu" path="res://assets/TungTungSahur/TTS Jump.png" id="8_onxlr"]
 [ext_resource type="Texture2D" uid="uid://cigm5puw2fpdl" path="res://assets/TungTungSahur/TTS Idle.png" id="9_gdepo"]
 [ext_resource type="Texture2D" uid="uid://bb1n1s1vxvi5l" path="res://assets/TungTungSahur/TTS Run-Walk.png" id="10_k6eat"]
-[ext_resource type="Script" path="res://characters/Adan.gd" id="20_script"]
+[ext_resource type="Script" uid="uid://vtow5rl7rina" path="res://characters/Adan.gd" id="20_script"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_1yde3"]
+radius = 7.0
 height = 66.0
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_golpe_adan"]
-radius = 18.0
-height = 36.0
 
 [sub_resource type="Animation" id="Animation_g7qgs"]
 length = 0.001
@@ -128,6 +125,58 @@ tracks/3/keys = {
 "values": [3, 4]
 }
 
+[sub_resource type="Animation" id="Animation_3ngnm"]
+resource_name = "Fall"
+length = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("3_tc4ee")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [7]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:vframes")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:frame")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [5]
+}
+
 [sub_resource type="Animation" id="Animation_adan_golpe1"]
 resource_name = "Golpe1"
 length = 0.18
@@ -186,13 +235,13 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.06, 0.14),
+"times": PackedFloat32Array(0.1189, 0.1606),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": ["AreaGolpe", true],
+"args": ["AreaPunho", true],
 "method": &"set_hitbox_monitoring"
 }, {
-"args": ["AreaGolpe", false],
+"args": ["AreaPunho", false],
 "method": &"set_hitbox_monitoring"
 }]
 }
@@ -255,13 +304,13 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.06, 0.14),
+"times": PackedFloat32Array(0.0061, 0.0564),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": ["AreaGolpe", true],
+"args": ["AreaPunho2", true],
 "method": &"set_hitbox_monitoring"
 }, {
-"args": ["AreaGolpe", false],
+"args": ["AreaPunho2", false],
 "method": &"set_hitbox_monitoring"
 }]
 }
@@ -324,67 +373,15 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.16, 0.28),
+"times": PackedFloat32Array(0.2415, 0.293),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": ["AreaGolpe", true],
+"args": ["AreaKick", true],
 "method": &"set_hitbox_monitoring"
 }, {
-"args": ["AreaGolpe", false],
+"args": ["AreaKick", false],
 "method": &"set_hitbox_monitoring"
 }]
-}
-
-[sub_resource type="Animation" id="Animation_3ngnm"]
-resource_name = "Fall"
-length = 0.1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:texture")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [ExtResource("3_tc4ee")]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D:hframes")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [7]
-}
-tracks/2/type = "value"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("Sprite2D:vframes")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [1]
-}
-tracks/3/type = "value"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath("Sprite2D:frame")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [5]
 }
 
 [sub_resource type="Animation" id="Animation_31iqr"]
@@ -655,13 +652,13 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.0, 0.2),
+"times": PackedFloat32Array(0.0993, 0.1508),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": ["AreaGolpe", true],
+"args": ["AreaKickEspecial", true],
 "method": &"set_hitbox_monitoring"
 }, {
-"args": ["AreaGolpe", false],
+"args": ["AreaKickEspecial", false],
 "method": &"set_hitbox_monitoring"
 }]
 }
@@ -953,17 +950,35 @@ _data = {
 &"Run": SubResource("Animation_Run")
 }
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_golpe_adan"]
+radius = 18.0
+height = 36.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_g4v7s"]
+radius = 4.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_yf5fn"]
+radius = 4.0
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g4v7s"]
+radius = 2.8970222
+height = 28.125702
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_yf5fn"]
+radius = 3.0
+height = 27.999613
+
 [node name="Player" unique_id=787759944 instance=ExtResource("1_pxff0")]
 script = ExtResource("20_script")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
-position = Vector2(-6, 0)
+position = Vector2(-45.999996, -24)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("2_4osut")
+offset = Vector2(51.71428, 34.285713)
 hframes = 4
 
 [node name="CollisionShape2D" parent="." index="1" unique_id=1567716938]
-position = Vector2(2, -35)
 shape = SubResource("CapsuleShape2D_1yde3")
 
 [node name="AnimationPlayer" parent="." index="8" unique_id=1619745042]
@@ -975,10 +990,43 @@ libraries/Global = SubResource("AnimationLibrary_player")
 visible = false
 
 [node name="AttackPivot" type="Node2D" parent="." index="10" unique_id=1539944995]
-position = Vector2(2, -35)
+visible = false
+position = Vector2(0, -35)
 
-[node name="AreaGolpe" type="Area2D" parent="AttackPivot" index="0"]
+[node name="AreaGolpe" type="Area2D" parent="AttackPivot" index="0" unique_id=12832714]
+visible = false
+monitoring = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaGolpe" index="0"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaGolpe" index="0" unique_id=231659132]
 position = Vector2(50, 0)
 shape = SubResource("CapsuleShape2D_golpe_adan")
+
+[node name="AreaPunho" type="Area2D" parent="AttackPivot" index="1" unique_id=1777831737]
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaPunho" index="0" unique_id=2037105206]
+position = Vector2(8, -15)
+shape = SubResource("CircleShape2D_g4v7s")
+
+[node name="AreaPunho2" type="Area2D" parent="AttackPivot" index="2" unique_id=1977731858]
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaPunho2" index="0" unique_id=2039535196]
+position = Vector2(19, -15)
+shape = SubResource("CircleShape2D_yf5fn")
+
+[node name="AreaKick" type="Area2D" parent="AttackPivot" index="3" unique_id=469928484]
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaKick" index="0" unique_id=148592384]
+position = Vector2(20, 6)
+rotation = 1.8186331
+shape = SubResource("CapsuleShape2D_g4v7s")
+
+[node name="AreaKickEspecial" type="Area2D" parent="AttackPivot" index="4" unique_id=1209496630]
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaKickEspecial" index="0" unique_id=723583489]
+position = Vector2(20.000002, 1.9999999)
+rotation = 1.7418386
+shape = SubResource("CapsuleShape2D_yf5fn")
