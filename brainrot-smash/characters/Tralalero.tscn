@@ -10,14 +10,10 @@
 [ext_resource type="Texture2D" uid="uid://cxw42harw3iwr" path="res://Animaciones/Tralalero/Tralalero Attack.png" id="8_ojtqv"]
 [ext_resource type="Texture2D" uid="uid://cg72ujregnfah" path="res://Animaciones/Tralalero/Tralalero Walk.png" id="9_hyocx"]
 [ext_resource type="Texture2D" uid="uid://cjfh1wm6mn30s" path="res://Animaciones/Tralalero/Tralalero Special Attack.png" id="10_dgx58"]
-[ext_resource type="Script" path="res://characters/Tralalero.gd" id="20_script"]
+[ext_resource type="Script" uid="uid://dbfn3xtvnhbol" path="res://characters/Tralalero.gd" id="20_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jk4uk"]
-size = Vector2(102, 74)
-
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_golpe_tralalero"]
-radius = 22.0
-height = 45.0
+size = Vector2(97, 72)
 
 [sub_resource type="Animation" id="Animation_cag43"]
 length = 0.001
@@ -399,6 +395,59 @@ tracks/3/keys = {
 "update": 1,
 "values": [5, 6]
 }
+
+[sub_resource type="Animation" id="Animation_u0hrg"]
+resource_name = "Fall"
+length = 0.1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:texture")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("7_i4uwi")]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D:hframes")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [9]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:vframes")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [1]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:frame")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [7]
+}
+
 [sub_resource type="Animation" id="Animation_tral_golpe1"]
 resource_name = "Golpe1"
 length = 0.18
@@ -457,13 +506,13 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.06, 0.14),
+"times": PackedFloat32Array(0.06, 0.1),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": ["AreaGolpe", true],
+"args": ["AreaPatada", true],
 "method": &"set_hitbox_monitoring"
 }, {
-"args": ["AreaGolpe", false],
+"args": ["AreaPatada", false],
 "method": &"set_hitbox_monitoring"
 }]
 }
@@ -526,13 +575,13 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.06, 0.14),
+"times": PackedFloat32Array(0.06, 0.0966),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": ["AreaGolpe", true],
+"args": ["AreaPatada2", true],
 "method": &"set_hitbox_monitoring"
 }, {
-"args": ["AreaGolpe", false],
+"args": ["AreaPatada2", false],
 "method": &"set_hitbox_monitoring"
 }]
 }
@@ -595,68 +644,17 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.08, 0.2),
+"times": PackedFloat32Array(0.1615, 0.1965),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": ["AreaGolpe", true],
+"args": ["AreaAliento", true],
 "method": &"set_hitbox_monitoring"
 }, {
-"args": ["AreaGolpe", false],
+"args": ["AreaAliento", false],
 "method": &"set_hitbox_monitoring"
 }]
 }
 
-[sub_resource type="Animation" id="Animation_u0hrg"]
-resource_name = "Fall"
-length = 0.1
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("Sprite2D:texture")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [ExtResource("7_i4uwi")]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("Sprite2D:hframes")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [9]
-}
-tracks/2/type = "value"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("Sprite2D:vframes")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [1]
-}
-tracks/3/type = "value"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath("Sprite2D:frame")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
-"times": PackedFloat32Array(0),
-"transitions": PackedFloat32Array(1),
-"update": 1,
-"values": [7]
-}
 [sub_resource type="Animation" id="Animation_g7qwt"]
 resource_name = "Idle"
 length = 0.8
@@ -709,6 +707,7 @@ tracks/3/keys = {
 "update": 1,
 "values": [0, 1, 2, 3]
 }
+
 [sub_resource type="Animation" id="Animation_d41dx"]
 resource_name = "Jump"
 tracks/0/type = "value"
@@ -759,6 +758,7 @@ tracks/3/keys = {
 "update": 1,
 "values": [0, 1, 2, 3, 4]
 }
+
 [sub_resource type="Animation" id="Animation_nfl28"]
 resource_name = "Run"
 loop_mode = 1
@@ -810,6 +810,7 @@ tracks/3/keys = {
 "update": 1,
 "values": [0, 1, 2, 3, 4]
 }
+
 [sub_resource type="Animation" id="Animation_mqrwm"]
 resource_name = "Special Attack (Charge)"
 length = 0.4
@@ -861,6 +862,7 @@ tracks/3/keys = {
 "update": 1,
 "values": [0, 1]
 }
+
 [sub_resource type="Animation" id="Animation_7uhv4"]
 resource_name = "Special Attack (Jumping spin)"
 length = 1.2
@@ -919,13 +921,13 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.2, 1.0),
+"times": PackedFloat32Array(0.6, 0.637),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
-"args": ["AreaGolpe", true],
+"args": ["AreaWave", true],
 "method": &"set_hitbox_monitoring"
 }, {
-"args": ["AreaGolpe", false],
+"args": ["AreaWave", false],
 "method": &"set_hitbox_monitoring"
 }]
 }
@@ -944,6 +946,20 @@ _data = {
 &"Special Attack (Jumping spin)": SubResource("Animation_7uhv4")
 }
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_sugp2"]
+size = Vector2(12, 18)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_yf5fn"]
+radius = 7.5
+height = 48.41455
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yf5fn"]
+size = Vector2(19, 23)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_g4v7s"]
+radius = 36.0
+height = 100.0
+
 [node name="Player" unique_id=787759944 instance=ExtResource("1_tj67l")]
 script = ExtResource("20_script")
 
@@ -953,8 +969,17 @@ texture = ExtResource("2_kben1")
 hframes = 4
 
 [node name="CollisionShape2D" parent="." index="1" unique_id=1567716938]
-position = Vector2(-1, -42)
+position = Vector2(1.5, -35)
 shape = SubResource("RectangleShape2D_jk4uk")
+
+[node name="Label" parent="." index="2" unique_id=909444657]
+visible = false
+
+[node name="HealthBar" parent="." index="6" unique_id=538936812]
+visible = false
+
+[node name="StocksLabel" parent="." index="7" unique_id=677977568]
+visible = false
 
 [node name="AnimationPlayer" parent="." index="8" unique_id=1619745042]
 libraries/ = SubResource("AnimationLibrary_22tpu")
@@ -967,8 +992,31 @@ visible = false
 [node name="AttackPivot" type="Node2D" parent="." index="10" unique_id=2056093038]
 position = Vector2(0, -37)
 
-[node name="AreaGolpe" type="Area2D" parent="AttackPivot" index="0"]
+[node name="AreaPatada" type="Area2D" parent="AttackPivot" index="0" unique_id=142085722]
+monitoring = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaGolpe" index="0"]
-position = Vector2(60, 0)
-shape = SubResource("CapsuleShape2D_golpe_tralalero")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaPatada" index="0" unique_id=1270758839]
+position = Vector2(56, 15)
+shape = SubResource("RectangleShape2D_sugp2")
+
+[node name="AreaPatada2" type="Area2D" parent="AttackPivot" index="1" unique_id=2116133662]
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaPatada2" index="0" unique_id=415091050]
+position = Vector2(50, -19)
+rotation = 0.6719518
+shape = SubResource("CapsuleShape2D_yf5fn")
+
+[node name="AreaAliento" type="Area2D" parent="AttackPivot" index="2" unique_id=828422827]
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaAliento" index="0" unique_id=667874039]
+position = Vector2(71.5, -17.5)
+shape = SubResource("RectangleShape2D_yf5fn")
+
+[node name="AreaWave" type="Area2D" parent="AttackPivot" index="3" unique_id=1829898809]
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaWave" index="0" unique_id=1729959548]
+position = Vector2(77, -17)
+shape = SubResource("CapsuleShape2D_g4v7s")

@@ -1,6 +1,10 @@
 extends Player
 
-@onready var area_golpe: Area2D = $AttackPivot/AreaGolpe
+@onready var area_patada: Area2D = $AttackPivot/AreaPatada
+@onready var area_patada_2: Area2D = $AttackPivot/AreaPatada2
+@onready var area_aliento: Area2D = $AttackPivot/AreaAliento
+@onready var area_wave: Area2D = $AttackPivot/AreaWave
+
 
 var prefijo: String = "Tralalero/"
 
@@ -37,8 +41,14 @@ func setup(data: Statics.PlayerData) -> void:
 	super.setup(data)
 
 	if is_multiplayer_authority():
-		if area_golpe:
-			area_golpe.body_entered.connect(_on_area_golpe_body_entered)
+		if area_patada:
+			area_patada.body_entered.connect(_on_area_patada_body_entered)
+		if area_patada_2:
+			area_patada_2.body_entered.connect(_on_area_patada_2_body_entered)
+		if area_aliento:
+			area_aliento.body_entered.connect(_on_area_aliento_body_entered)
+		if area_wave:
+			area_wave.body_entered.connect(_on_area_wave_body_entered)
 
 
 # Sobrescribe el ataque normal del padre (un solo golpe) por el combo de 3,
@@ -46,7 +56,19 @@ func setup(data: Statics.PlayerData) -> void:
 func ejecutar_ataque_normal() -> void:
 	run_combo(COMBO_ANIMS, COMBO_DAMAGE, COMBO_DURATIONS, COMBO_BUFFER_WINDOW)
 
+	
+func _on_area_patada_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
 
-func _on_area_golpe_body_entered(body: Node2D) -> void:
+func _on_area_patada_2_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
+	
+func _on_area_aliento_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
+	
+func _on_area_wave_body_entered(body: Node2D) -> void:
 	if body == self: return
 	report_hit(body, damage_for_current_attack)
