@@ -7,14 +7,34 @@ const SLOT_SIZE: int = 130
 const CHARACTERS: Array = [
 	{
 		"name": "Tung Tung Sahur",
-		"texture_path": "res://assets/TungTungSahur/TTS Idle.png",
+		"texture_path": "res://MiniFaces/TTS.jpeg",
 		"locked": false,
 	},
-	{"name": "???", "texture_path": "", "locked": true},
-	{"name": "???", "texture_path": "", "locked": true},
-	{"name": "???", "texture_path": "", "locked": true},
-	{"name": "???", "texture_path": "", "locked": true},
-	{"name": "???", "texture_path": "", "locked": true},
+	{
+		"name": "CadCCesito",
+		"texture_path": "res://MiniFaces/cadCCesito.jpeg",
+		"locked": false,
+	},
+	{
+		"name": "Tralalero",
+		"texture_path": "res://MiniFaces/Tralalero.jpeg",
+		"locked": false,
+	},
+	{
+		"name": "Popeye",
+		"texture_path": "res://MiniFaces/Popeye.jpeg",
+		"locked": false,
+	},
+	{
+		"name": "Capuccino",
+		"texture_path": "res://MiniFaces/Capuccino.jpeg",
+		"locked": false,
+	},
+	{
+		"name": "Adán",
+		"texture_path": "res://MiniFaces/Adan.jpeg",
+		"locked": false,
+	},
 ]
 
 var selected_index: int = 0
@@ -297,7 +317,6 @@ func _on_back_pressed() -> void:
 
 
 func _on_confirm_pressed() -> void:
-	var player: Statics.PlayerData = Game.get_current_player()
-	if player:
-		player.character = selected_index
+	if Game.get_current_player():
+		Game.set_current_player_character(selected_index)
 	get_tree().change_scene_to_file("res://lobby/waiting_screen.tscn")

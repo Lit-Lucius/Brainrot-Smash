@@ -112,6 +112,19 @@ func set_current_player_role(role: Statics.Role) -> void:
 
 
 @rpc("any_peer", "reliable", "call_local")
+func set_player_character(id: int, character: int) -> void:
+	var player: Statics.PlayerData = get_player(id)
+	if not player:
+		return
+	player.character = character
+	player_updated.emit(id)
+
+
+func set_current_player_character(character: int) -> void:
+	set_player_character.rpc(multiplayer.get_unique_id(), character)
+
+
+@rpc("any_peer", "reliable", "call_local")
 func set_player_vote(id: int, vote: bool) -> void:
 	var player: Statics.PlayerData = get_player(id)
 	if not player:

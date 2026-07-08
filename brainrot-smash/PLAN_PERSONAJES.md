@@ -73,20 +73,16 @@ completos, no van a tirar error), pero si querés ser conservador podrías
 dejarlos bloqueados hasta probarlos uno a uno. Es tu decisión final, esto es
 solo la recomendación.
 
-`texture_path` sugerido para cada uno (mismo patrón que ya usa TTS, que
-apunta directo al spritesheet de Idle sin recortar frame):
-```
-CadCCesito: res://Animaciones/CadCCesito/CadCCesito Idle.png
-Tralalero:  res://Animaciones/Tralalero/Tralalero Idle.png
-Popeye:     res://Animaciones/Popeye/Popeye Idle.png
-Capuccino:  res://Animaciones/Capuccino/Capuccino Idle.png
-Adán:       res://Animaciones/Adan/Adan Idle.png
-```
-Nota: igual que con TTS hoy, esto muestra el spritesheet completo (todos los
-frames) achicado en el preview, no un solo frame recortado — es una
-limitación estética ya existente, no algo nuevo de este paso. Se puede
-mejorar después con un `AtlasTexture` por personaje si se quiere un preview
-más prolijo, pero no es necesario para que la selección funcione.
+`texture_path` para los 5 personajes nuevos: **usar el placeholder
+`res://spritephoto/images.png`** para los 5 (CadCCesito, Tralalero, Popeye,
+Capuccino, Adán) — es una imagen genérica que ya existe en el proyecto, a la
+espera de que se reemplace más adelante por una foto de perfil real de cada
+personaje. TTS puede seguir usando su spritesheet de Idle como está hoy
+(`res://assets/TungTungSahur/TTS Idle.png`), no hace falta tocarlo.
+
+Cuando más adelante se agreguen las fotos de perfil reales, solo hay que
+reemplazar el `texture_path` de cada entrada en `CHARACTERS` — no hace falta
+tocar nada más de la lógica de selección.
 
 ## Cómo debería quedar `main.gd`
 
@@ -134,9 +130,15 @@ reemplace el @export var player_escene único por un arreglo de escenas
 indexado, leyendo Statics.PlayerData.character para instanciar la escena
 correcta por jugador.
 
-Usa el orden de personajes y los texture_path que ya te dejé sugeridos en el
-documento (podés proponer otro orden si tenés una razón concreta, pero
-avisame antes de aplicarlo en vez de cambiarlo en silencio).
+Usa el orden de personajes que ya te dejé sugerido en el documento (podés
+proponer otro orden si tenés una razón concreta, pero avisame antes de
+aplicarlo en vez de cambiarlo en silencio). Para el texture_path de los 5
+personajes nuevos (CadCCesito, Tralalero, Popeye, Capuccino, Adán) usá la
+imagen placeholder res://spritephoto/images.png para los 5 — es un genérico
+temporal, después vamos a reemplazar cada uno por su foto de perfil real
+directamente en el array CHARACTERS, así que no le dediques tiempo a hacer
+un recorte o versión distinta por personaje ahora. TTS sigue usando su
+spritesheet de Idle como ya está, no lo toques.
 
 Antes de escribir código:
 1. Confirmame que entendiste dónde está hoy Statics.PlayerData.character y

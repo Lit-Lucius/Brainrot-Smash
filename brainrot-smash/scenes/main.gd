@@ -1,6 +1,13 @@
 extends Node2D
 
-@export var player_escene: PackedScene
+@export var player_scenes: Array[PackedScene] = [
+	preload("res://characters/tts.tscn"),
+	preload("res://characters/CadCCesito.tscn"),
+	preload("res://characters/Tralalero.tscn"),
+	preload("res://characters/Popeye.tscn"),
+	preload("res://characters/Capuccino.tscn"),
+	preload("res://characters/Adán.tscn"),
+]
 @export var kill_zone_y: float = 1000.0
 # Temporary blacklist to register players already in respawn process
 var _players_respawning: Array[String] = []
@@ -17,7 +24,8 @@ func _ready() -> void:
 		Game.players.append(Statics.PlayerData.new(2, "Dummy_2")) # Un segundo "muñeco"
 	for i in Game.players.size():
 		var player_data = Game.players[i]
-		var player_inst = player_escene.instantiate()    
+		var character_index = clampi(player_data.character, 0, player_scenes.size() - 1)
+		var player_inst = player_scenes[character_index].instantiate()
 		
 		# 1. Asignamos el nombre del nodo primero para evitar colisiones de rutas
 		player_inst.name = str(player_data.id)
