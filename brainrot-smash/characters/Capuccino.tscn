@@ -993,7 +993,7 @@ visible = false
 position = Vector2(0, -45)
 
 [node name="AreaSable" type="Area2D" parent="AttackPivot" index="0" unique_id=1717631033]
-visible = false
+monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaSable" index="0" unique_id=913978546]
 position = Vector2(45, -1)
@@ -1002,6 +1002,7 @@ shape = SubResource("CapsuleShape2D_6k4ou")
 
 [node name="AreaSable2" type="Area2D" parent="AttackPivot" index="1" unique_id=2026618720]
 visible = false
+monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaSable2" index="0" unique_id=308491890]
 position = Vector2(25, 3)
@@ -1010,12 +1011,14 @@ shape = SubResource("CapsuleShape2D_g4v7s")
 
 [node name="AreaZapato" type="Area2D" parent="AttackPivot" index="2" unique_id=1272935286]
 visible = false
+monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaZapato" index="0" unique_id=1060451747]
 position = Vector2(24.5, 4)
 shape = SubResource("RectangleShape2D_57qmd")
 
 [node name="AreaBlade" type="Area2D" parent="AttackPivot" index="3" unique_id=297662919]
+monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaBlade" index="0" unique_id=475034494]
 position = Vector2(53, 15)
