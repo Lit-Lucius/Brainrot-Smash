@@ -1,6 +1,11 @@
 extends Player
 
 @onready var area_golpe: Area2D = $AttackPivot/AreaGolpe
+@onready var area_punho: Area2D = $AttackPivot/AreaPunho
+@onready var area_punho_2: Area2D = $AttackPivot/AreaPunho2
+@onready var area_kick: Area2D = $AttackPivot/AreaKick
+@onready var area_kick_especial: Area2D = $AttackPivot/AreaKickEspecial
+
 
 var prefijo: String = "Adán/"
 
@@ -40,6 +45,14 @@ func setup(data: Statics.PlayerData) -> void:
 	if is_multiplayer_authority():
 		if area_golpe:
 			area_golpe.body_entered.connect(_on_area_golpe_body_entered)
+		if area_punho:
+			area_punho.body_entered.connect(_on_area_punho_body_entered)
+		if area_punho_2:
+			area_punho_2.body_entered.connect(_on_area_punho_2_body_entered)
+		if area_kick:
+			area_kick.body_entered.connect(_on_area_kick_body_entered)
+		if area_kick_especial:
+			area_kick_especial.body_entered.connect(_on_area_kick_especial_body_entered)
 
 
 # Sobrescribe el ataque normal del padre (un solo golpe) por el combo de 3,
@@ -51,3 +64,20 @@ func ejecutar_ataque_normal() -> void:
 func _on_area_golpe_body_entered(body: Node2D) -> void:
 	if body == self: return
 	report_hit(body, damage_for_current_attack)
+	
+func _on_area_punho_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
+	
+func _on_area_punho_2_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
+	
+func _on_area_kick_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
+	
+func _on_area_kick_especial_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
+	

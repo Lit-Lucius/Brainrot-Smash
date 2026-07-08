@@ -1,6 +1,10 @@
 extends Player
 
-@onready var area_golpe: Area2D = $AttackPivot/AreaGolpe
+
+@onready var area_sable: Area2D = $AttackPivot/AreaSable
+@onready var area_sable_2: Area2D = $AttackPivot/AreaSable2
+@onready var area_zapato: Area2D = $AttackPivot/AreaZapato
+@onready var area_blade: Area2D = $AttackPivot/AreaBlade
 
 var prefijo: String = "Capuccino/"
 
@@ -38,8 +42,15 @@ func setup(data: Statics.PlayerData) -> void:
 	super.setup(data)
 
 	if is_multiplayer_authority():
-		if area_golpe:
-			area_golpe.body_entered.connect(_on_area_golpe_body_entered)
+
+		if area_sable:
+			area_sable.body_entered.connect(_on_area_sable_body_entered)
+		if area_sable_2:
+			area_sable_2.body_entered.connect(_on_area_sable_2_body_entered)
+		if area_zapato:
+			area_zapato.body_entered.connect(_on_area_zapato_body_entered)
+		if area_blade:
+			area_blade.body_entered.connect(_on_area_blade_body_entered)
 
 
 # Sobrescribe el ataque normal del padre (un solo golpe) por el combo de 3,
@@ -48,6 +59,18 @@ func ejecutar_ataque_normal() -> void:
 	run_combo(COMBO_ANIMS, COMBO_DAMAGE, COMBO_DURATIONS, COMBO_BUFFER_WINDOW)
 
 
-func _on_area_golpe_body_entered(body: Node2D) -> void:
+func _on_area_sable_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
+	
+func _on_area_sable_2_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
+	
+func _on_area_zapato_body_entered(body: Node2D) -> void:
+	if body == self: return
+	report_hit(body, damage_for_current_attack)
+	
+func _on_area_blade_body_entered(body: Node2D) -> void:
 	if body == self: return
 	report_hit(body, damage_for_current_attack)
