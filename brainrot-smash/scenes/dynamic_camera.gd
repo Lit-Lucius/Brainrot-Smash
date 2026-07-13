@@ -1,16 +1,26 @@
 extends Camera2D
 
-# --- CONFIGURACIÓN DE LÍMITES Y SUAVIDAD ---
-@export var smooth_speed: float = 8.0       # Qué tan rápido/suave sigue a los jugadores
-@export var zoom_speed: float = 4.0         # Qué tan suave cambia el tamaño de la pantalla
-@export var padding: Vector2 = Vector2(150, 100) # Margen extra para que no queden al borde de la pantalla
+@export var smooth_speed: float = 8.0
+@export var zoom_speed: float = 4.0
+@export var padding: Vector2 = Vector2(150, 100)
 
-# --- LÍMITES DE ACERCAMIENTO Y ALEJAMIENTO (ZOOM) ---
-@export var max_zoom: float = 1.8           # Zoom máximo (Muy cerca cuando están pegados)
-@export var min_zoom: float = 0.6           # Zoom mínimo (Muy lejos cuando se separan)
+@export var max_zoom: float = 1.8
+@export var min_zoom: float = 0.6
+
+# --- NUEVO: MODO VICTORIA ---
+var is_victory_mode: bool = false
+var victory_target: Vector2 = Vector2.ZERO
+var victory_zoom: float = 1.0 # Puedes ajustar cuánto se ve del escenario al ganar
 
 func _physics_process(delta: float) -> void:
-	# 1. Obtener la lista de todos los jugadores vivos en la partida
+	# 1. MODO VICTORIA: La cámara se ignora todo y va al punto fijo
+	if is_victory_mode:
+		global_position = global_position.lerp(victory_target, smooth_speed * delta)
+		var target_zoom = Vector2(victory_zoom, victory_zoom)
+		zoom = zoom.lerp(target_zoom, zoom_speed * delta)
+		return
+
+	# 2. MODO JUEGO NORMAL
 	var targets = get_tree().get_nodes_in_group("players")
 	if targets.is_empty():
 		return
@@ -35,20 +45,15 @@ func _physics_process(delta: float) -> void:
 	# 4. Calcular el Zoom dinámico basado en la distancia máxima entre jugadores
 	var screen_size = get_viewport_rect().size
 	
-	# Cuánto miden el ancho y alto del grupo sumando el margen (padding)
 	var group_size_x = (max_pos.x - min_pos.x) + padding.x * 2
 	var group_size_y = (max_pos.y - min_pos.y) + padding.y * 2
 
-	# Descubrir qué factor de zoom es necesario para que quepan tanto a lo ancho como a lo alto
 	var zoom_factor_x = screen_size.x / group_size_x
 	var zoom_factor_y = screen_size.y / group_size_y
 	
-	# Elegimos el zoom más pequeño (más alejado) para asegurar que nadie se salga
 	var target_zoom_value = minf(zoom_factor_x, zoom_factor_y)
-	
-	# Limitar el zoom para que no se acerque demasiado ni se aleje al infinito
 	target_zoom_value = clampf(target_zoom_value, min_zoom, max_zoom)
 
-	# 5. Aplicar el zoom suavizado de forma uniforme en X e Y
+	# 5. Aplicar el zoom suavizado de forma uniforme
 	var target_zoom = Vector2(target_zoom_value, target_zoom_value)
 	zoom = zoom.lerp(target_zoom, zoom_speed * delta)

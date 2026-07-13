@@ -67,14 +67,21 @@ func _physics_process(_delta: float) -> void:
 			# 2. Congelamos su movimiento para que no siga cayendo
 			child.velocity = Vector2.ZERO
 			
-			# 3. Llamamos a su función de muerte original
+			# 3. Llamamos a su función de muerte original (aquí adentro se restan las vidas)
 			child.die()
 			
-			# 4. Esperamos un segundo (tiempo de sobra para que el respawn ocurra y se mueva arriba)
-			# Luego lo removemos de la lista negra para que pueda volver a morir en el futuro
-			get_tree().create_timer(1.0).timeout.connect(
-				func(): _players_respawning.erase(child.name)
-			)
+			# 4. COMPROBACIÓN CRUCIAL: Verificamos si al jugador aún le quedan vidas tras morir.
+			# Si sus stocks son mayores a 0, significa que va a reaparecer, así que programamos su salida de la lista negra.
+			# Si llegó a 0 (o menos), se queda en la lista negra para SIEMPRE, evitando que este bucle lo procese de nuevo.
+			if child.stocks > 0:
+				get_tree().create_timer(1.0).timeout.connect(
+					func(): 
+						# Seguridad por si acaso el nodo ya fue borrado al cambiar de escena
+						if _players_respawning.has(child.name):
+							_players_respawning.erase(child.name)
+				)
+			else:
+				print("El jugador ", child.name, " ha sido eliminado definitivamente. No habrá respawn.")
 
 # Función que llama el servidor cuando alguien se queda con 0 stocks
 func player_eliminated(lost_player_id: String) -> void:
@@ -91,23 +98,28 @@ func player_eliminated(lost_player_id: String) -> void:
 			
 	# Enviamos el anuncio de victoria con el nombre real de tu estructura de datos
 	show_victory_screen.rpc(winner_name + " GANA LA PARTIDA")
+	Debug.log("aaa")
 
 @rpc("any_peer", "call_local", "reliable")
 func show_victory_screen(message: String) -> void:
-	# 1. Mostramos el mensaje en la pantalla de todos
+	# 1. Activamos el modo victoria en la cámara
+	var camera = get_tree().root.find_child("Camera2D", true, false)
+	var cam_point = get_node_or_null("VictoryCamPoint") # Tu Marker2D en main
+	
+	if camera and cam_point:
+		camera.is_victory_mode = true
+		camera.victory_target = cam_point.global_position
+		# Ajusta este valor: 1.0 es normal, 0.8 es más alejado (se ve más mapa)
+		camera.victory_zoom = 0.8 
+
+	# 2. Mostramos el mensaje (que ahora se verá limpio y centrado gracias al CanvasLayer)
 	if victory_label:
 		victory_label.text = message
 		victory_label.show()
-	else:
-		print("--- " + message + " ---")
 		
-	# 2. Pausamos acciones físicas del juego para evitar el spam de errores de red
 	set_physics_process(false)
-	
-	# 3. Esperamos 4 segundos para que se vea el cartel del ganador
 	await get_tree().create_timer(4.0).timeout
 	
-	# 4. VOLVER AL WAITING SCREEN JUNTOS (Solo lo ordena el Servidor)
 	if multiplayer.is_server():
 		_regresar_a_sala_espera.rpc()
 

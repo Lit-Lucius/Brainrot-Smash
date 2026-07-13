@@ -42,3 +42,6 @@ offset_left = 373.0
 offset_top = -43.0
 offset_right = 628.0
 offset_bottom = -4.0
+
+[node name="VictoryCamPoint" type="Marker2D" parent="." unique_id=1458675171]
+position = Vector2(571, 103)
