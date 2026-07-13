@@ -38,6 +38,15 @@ var player_name_string: String = ""
 @export var SPEED: int = 300
 @export var JUMP_VELOCITY: float = -550.0
 
+# --- CONFIGURACIÓN DE SALTOS (Ajustable por personaje) ---
+## Potencia del salto normal desde el suelo
+## Potencia del doble salto en el aire (puedes variarla en cada personaje)
+@export var DOUBLE_JUMP_VELOCITY: float = -350.0 
+## Cantidad máxima de saltos en el aire (1 para doble salto, 2 para triple salto estilo Kirby, etc.)
+@export var max_jumps: int = 1 
+
+# Contador interno de saltos restantes en el aire
+var jumps_left: int = 0
 @export var facing: int = 1         # Dirección actual: 1 = Derecha, -1 = Izquierda
 var spawn_position: Vector2        # Almacena el punto de inicio para los respawns
 var _last_position: Vector2 = Vector2.ZERO # Utilizado por los clientes para deducir velocidad horizontal
@@ -90,8 +99,6 @@ func _ready() -> void:
 ## de los personajes rivales (Interpolación visual mediante réplica de posición).
 func _physics_process(delta: float) -> void:
 	# --- LÓGICA DEL RIVAL (Clon Remoto / Puppet) ---
-	# Si no somos el dueño de este personaje en red, calculamos su velocidad basándonos
-	# en su cambio de posición para que las animaciones de correr/saltar se activen en nuestra pantalla.
 	if not is_multiplayer_authority():
 		var current_pos := global_position
 		var raw_velocity = (current_pos - _last_position) / delta
@@ -99,7 +106,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = lerp(velocity.y, raw_velocity.y, 0.5) 
 		_last_position = current_pos
 		update_animations()
-		return 
+		return
 
 	# --- LÓGICA DEL JUGADOR LOCAL ---
 	# Registramos la posición actual antes de movernos para la siguiente iteración.
@@ -108,10 +115,22 @@ func _physics_process(delta: float) -> void:
 	# Aplicación constante de la gravedad del motor si no tocamos el suelo.
 	if not is_on_floor():
 		velocity += get_gravity() * delta
+	else:
+		# ¡NUEVO! Si estamos en el suelo, restablecemos los saltos en el aire inmediatamente
+		jumps_left = max_jumps
 
-	# Entrada: Salto tradicional.
-	if Input.is_action_just_pressed("jump") and is_on_floor():
-		velocity.y = JUMP_VELOCITY
+
+	# Entrada: Sistema de Salto de Smash (Normal y Doble Salto)
+	if Input.is_action_just_pressed("jump"):
+		if is_on_floor():
+			# Salto normal desde el suelo
+			velocity.y = JUMP_VELOCITY
+		elif jumps_left > 0:
+			# Doble salto en el aire (Consume un salto disponible)
+			velocity.y = DOUBLE_JUMP_VELOCITY
+			jumps_left -= 1
+			# OPCIONAL: Aquí puedes disparar una animación o partículas especiales de doble salto
+			# (ej: play_double_jump_fx())
 
 	# Entrada: Atravesar plataformas semisólidas (Bajar con "Abajo" + "Salto").
 	if Input.is_action_just_pressed("bend") and is_on_floor() and not _dropping_through and not is_attacking:
