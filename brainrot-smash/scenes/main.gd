@@ -129,4 +129,4 @@ func _regresar_a_sala_espera() -> void:
 	set_physics_process(true)
 	
 	# Cambiamos a la pantalla de espera manteniendo la conexión de red intacta
-	get_tree().change_scene_to_file("res://lobby/waiting_screen.tscn")
+	get_tree().change_scene_to_file("res://lobby/character_select_screen.tscn")
