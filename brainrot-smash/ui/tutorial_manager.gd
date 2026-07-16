@@ -68,7 +68,7 @@ func _ready() -> void:
 	show_step(0)
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_accept") or event.is_action_pressed("attack_basic"): 
+	if event.is_action_pressed("ui_accept"): 
 		next_step()
 
 func show_step(index: int) -> void:

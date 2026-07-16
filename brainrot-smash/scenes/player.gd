@@ -308,7 +308,6 @@ func disparar_ataque_especial_cargado() -> void:
 	if charge_time > 4.0: charge_time = 4.0
 		
 	var damage_result = dano_min_especial + int((charge_time / 4.0) * dano_max_bono_especial)
-	Debug.log("Cliente despacha ataque especial. Daño calculado: " + str(damage_result))
 	
 	send_attack_rpc.rpc(anim_disparo_especial, "special", damage_result)
 

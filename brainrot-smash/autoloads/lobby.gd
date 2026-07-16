@@ -117,7 +117,12 @@ func send_data(data: Dictionary) -> void:
 
 
 func reset() -> void:
-	multiplayer.multiplayer_peer.close()
+	# Desactivamos explícitamente el tutorial para evitar fugas de estado
+	Game.is_tutorial = false
+	
+	if multiplayer.multiplayer_peer:
+		multiplayer.multiplayer_peer.close()
+	
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	Game.players = []
 	Debug.reset_window_title()

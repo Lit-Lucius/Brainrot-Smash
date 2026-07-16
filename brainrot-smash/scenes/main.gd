@@ -8,18 +8,38 @@ extends Node2D
 	preload("res://characters/Capuccino.tscn"),
 	preload("res://characters/Adán.tscn"),
 ]
+@export var pause_menu_scene: PackedScene
 @export var kill_zone_y: float = 1000.0
 # Temporary blacklist to register players already in respawn process
 var _players_respawning: Array[String] = []
 
 @onready var players: Node2D = $Players
 @onready var spawn_points: Node2D = $SpawnPoints
-# Referencia opcional a un Label en tu UI de Main para mostrar el mensaje
-# Si no tienes uno, puedes crear un Label dentro de un CanvasLayer en tu escena Main
 @onready var victory_label: Label = $VictoryLabel
+
+# ── VARIABLE NUEVA PARA GUARDAR LA INSTANCIA DE LA PAUSA ─────────────────
+var pause_menu_inst: PauseManager = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if victory_label:
+		victory_label.hide()
+	# ── INSTANCIAR EL MENÚ DE PAUSA PRIMERO QUE TODO ─────────────────────
+	# Cargamos e instanciamos la escena de pausa creada en el paso anterior
+	if pause_menu_scene:
+		pause_menu_inst = pause_menu_scene.instantiate() as PauseManager
+		add_child(pause_menu_inst)
+	else:
+		# ¡PLAN DE EMERGENCIA! Si te olvidaste de arrastrarlo, lo cargamos por código de forma directa
+		print("[Main] Advertencia: pause_menu_scene no asignado en el Inspector. Intentando carga por ruta fija...")
+		var ruta_fija = load("res://ui/pause_manager.tscn") as PackedScene
+		if ruta_fija:
+			pause_menu_inst = ruta_fija.instantiate() as PauseManager
+			add_child(pause_menu_inst)
+			print("[Main] ¡Éxito cargando menú de pausa desde la ruta fija!")
+		else:
+			push_error("[Main] CRÍTICO: No se encontró el archivo 'pause_manager.tscn' en res://ui/")
+
 	AudioManager.play_music(AudioManager.music_battle)
 	if Game.players.is_empty():
 		Game.players.append(Statics.PlayerData.new(1, "Player_1"))
@@ -38,19 +58,14 @@ func _ready() -> void:
 		player_inst.setup(player_data)
 		
 		# ── LÓGICA DE BOT ESTÁTICO EN TUTORIAL ──────────────────────────────
-		# Si estamos en tutorial y es el segundo jugador (ID 2, Tralalero)
 		if Game.is_tutorial and player_data.id == 2:
-			# 1. ¡LA CLAVE! Le damos la autoridad de físicas al jugador local (ID 1)
-			# Esto hace que tu juego empiece a calcular su gravedad, caiga y reciba golpes.
 			player_inst.set_multiplayer_authority(1)
 			
-			# 2. Desactivamos el sincronizador de red para que no busque inputs del rival
 			var synchronizer = player_inst.get_node_or_null("MultiplayerSynchronizer")
 			if synchronizer:
 				synchronizer.set_process(false)
 				synchronizer.set_physics_process(false)
 			
-			# 3. Si tu script de personaje tiene la variable de Dummy, la activamos
 			if "is_dummy" in player_inst:
 				player_inst.is_dummy = true
 
@@ -63,9 +78,36 @@ func _ready() -> void:
 		var tutorial_ui = load("res://ui/tutorial_manager.tscn").instantiate()
 		add_child(tutorial_ui)
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
+# Deja _process limpio o vacío como estaba originalmente:
 func _process(delta: float) -> void:
 	pass
+
+# Añadimos la función nativa de eventos que fuerza la captura de la tecla
+# En main.gd:
+func _input(event: InputEvent) -> void:
+	if Input.is_action_just_pressed("pause"):
+		print("¡TECLA P DETECTADA EN HARDWARE!")
+		print("[DIAGNÓSTICO] ¿pause_menu_inst existe?: ", "SÍ" if pause_menu_inst != null else "NO, ES NULL")
+		if pause_menu_inst:
+			print("[DIAGNÓSTICO] Clase del nodo: ", pause_menu_inst.get_class())
+		_handle_pause_request()
+
+func _handle_pause_request() -> void:
+	if victory_label and victory_label.visible:
+		print("[Main] ¡BLOQUEADO! No se puede pausar porque victory_label está VISIBLE.")
+		return
+
+	print("[Main] ¡Filtros pasados con éxito! Llamando al menú de pausa...")
+
+	if Game.is_tutorial:
+		pause_menu_inst._show_tutorial_pause()
+	else:
+		if multiplayer.has_multiplayer_peer():
+			var mi_id = multiplayer.get_unique_id()
+			pause_menu_inst.rpc("request_pause", mi_id)
+		else:
+			print("[Main] Sin red multijugador detectada. Forzando pausa local del tutorial.")
+			pause_menu_inst._show_tutorial_pause()
 
 func _physics_process(_delta: float) -> void:
 	# Solo el servidor calcula esto
@@ -75,34 +117,35 @@ func _physics_process(_delta: float) -> void:
 	var players_found = find_children("*", "Player", true, false)
 	
 	for child in players_found:
-		# Si el nombre del jugador ya está en la lista negra, lo ignoramos por completo
 		if _players_respawning.has(child.name):
 			continue
 			
 		if child.global_position.y > kill_zone_y:
 			print("¡ALERTA! El jugador ", child.name, " cruzó el límite. Procesando muerte...")
-			
-			# 1. Metemos de inmediato al jugador en la lista negra usando su nombre (ID)
 			_players_respawning.append(child.name)
-			
-			# 2. Congelamos su movimiento para que no siga cayendo
 			child.velocity = Vector2.ZERO
-			
-			# 3. Llamamos a su función de muerte original (aquí adentro se restan las vidas)
 			child.die()
 			
-			# 4. COMPROBACIÓN CRUCIAL: Verificamos si al jugador aún le quedan vidas tras morir.
-			# Si sus stocks son mayores a 0, significa que va a reaparecer, así que programamos su salida de la lista negra.
-			# Si llegó a 0 (o menos), se queda en la lista negra para SIEMPRE, evitando que este bucle lo procese de nuevo.
-			if child.stocks > 0:
+			# ── MODIFICACIÓN DE MUERTE EN TUTORIAL ──────────────────────────────
+			# Si estamos en el tutorial, el bot o el jugador siempre reaparecen sin importar sus stocks
+			if Game.is_tutorial:
+				# Nos aseguramos de mantener un número alto de vidas
+				child.stocks = 99
 				get_tree().create_timer(1.0).timeout.connect(
 					func(): 
-						# Seguridad por si acaso el nodo ya fue borrado al cambiar de escena
 						if _players_respawning.has(child.name):
 							_players_respawning.erase(child.name)
 				)
 			else:
-				print("El jugador ", child.name, " ha sido eliminado definitivamente. No habrá respawn.")
+				# Comportamiento normal multijugador
+				if child.stocks > 0:
+					get_tree().create_timer(1.0).timeout.connect(
+						func(): 
+							if _players_respawning.has(child.name):
+								_players_respawning.erase(child.name)
+					)
+				else:
+					print("El jugador ", child.name, " ha sido eliminado definitivamente. No habrá respawn.")
 
 # Función que llama el servidor cuando alguien se queda con 0 stocks
 func player_eliminated(lost_player_id: String) -> void:
@@ -117,23 +160,23 @@ func player_eliminated(lost_player_id: String) -> void:
 			winner_name = player_data.name
 			break
 			
-	# Enviamos el anuncio de victoria con el nombre real de tu estructura de datos
 	show_victory_screen.rpc(winner_name + " GANA LA PARTIDA")
 	Debug.log("aaa")
 
 @rpc("any_peer", "call_local", "reliable")
 func show_victory_screen(message: String) -> void:
-	# 1. Activamos el modo victoria en la cámara
+	# Si la pantalla de victoria aparece, cerramos el menú de pausa si estaba activo
+	if pause_menu_inst and pause_menu_inst.visible:
+		pause_menu_inst.force_resume()
+
 	var camera = get_tree().root.find_child("Camera2D", true, false)
 	var cam_point = get_node_or_null("VictoryCamPoint") # Tu Marker2D en main
 	
 	if camera and cam_point:
 		camera.is_victory_mode = true
 		camera.victory_target = cam_point.global_position
-		# Ajusta este valor: 1.0 es normal, 0.8 es más alejado (se ve más mapa)
 		camera.victory_zoom = 0.8 
 
-	# 2. Mostramos el mensaje (que ahora se verá limpio y centrado gracias al CanvasLayer)
 	if victory_label:
 		victory_label.text = message
 		victory_label.show()
@@ -146,16 +189,18 @@ func show_victory_screen(message: String) -> void:
 
 @rpc("reliable", "call_local")
 func _regresar_a_sala_espera() -> void:
+	# ── ¡SOLUCIÓN CRÍTICA! ──
+	# Despausamos el motor para todos los jugadores (Host y Clientes) 
+	# antes de cargar la pantalla de selección de personajes.
+	get_tree().paused = false
 	set_physics_process(true)
 	
-	# Si estábamos en el tutorial, regresamos directamente al menú principal
 	if Game.is_tutorial:
-		Game.is_tutorial = false # Apagamos la bandera del tutorial
+		Game.is_tutorial = false
 		Lobby.reset()
 		get_tree().change_scene_to_file("res://ui/main_menu.tscn")
 		return
 		
-	# Comportamiento multijugador normal
 	var current_player = Game.get_current_player()
 	if current_player:
 		current_player.vote = false
