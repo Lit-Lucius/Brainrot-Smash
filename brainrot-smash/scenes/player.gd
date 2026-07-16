@@ -14,6 +14,7 @@ var damage_percent: int = 0
 		health = value
 		if healthbar:
 			healthbar.value = health
+@export var is_dummy: bool = false
 
 # =============================================================================
 # --- VARIABLES DE NODOS (Referencias) ---
@@ -99,7 +100,8 @@ func _ready() -> void:
 ## de los personajes rivales (Interpolación visual mediante réplica de posición).
 func _physics_process(delta: float) -> void:
 	# --- LÓGICA DEL RIVAL (Clon Remoto / Puppet) ---
-	if not is_multiplayer_authority():
+	# Si no es la autoridad Y tampoco es un Dummy de entrenamiento, se comporta como puppet de red.
+	if not is_multiplayer_authority() and not is_dummy:
 		var current_pos := global_position
 		var raw_velocity = (current_pos - _last_position) / delta
 		velocity.x = raw_velocity.x
@@ -108,7 +110,7 @@ func _physics_process(delta: float) -> void:
 		update_animations()
 		return
 
-	# --- LÓGICA DEL JUGADOR LOCAL ---
+	# --- LÓGICA DE FÍSICAS (COMPARTIDA: Jugador Local y Dummy) ---
 	# Registramos la posición actual antes de movernos para la siguiente iteración.
 	_last_position = global_position 
 	
@@ -116,60 +118,68 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 	else:
-		# ¡NUEVO! Si estamos en el suelo, restablecemos los saltos en el aire inmediatamente
+		# Si estamos en el suelo, restablecemos los saltos en el aire inmediatamente
 		jumps_left = max_jumps
 
+	# ── CORTE DE ENTRADAS PARA EL DUMMY ──────────────────────────────────────
+	# Si es un muñeco de pruebas, saltamos toda la lectura de teclado e inputs de combate.
+	# Solo dejamos que corra su gravedad, su fricción y su move_and_slide().
+	if not is_dummy:
+		# Entrada: Sistema de Salto de Smash (Normal y Doble Salto)
+		if Input.is_action_just_pressed("jump"):
+			if is_on_floor():
+				# Salto normal desde el suelo
+				velocity.y = JUMP_VELOCITY
+			elif jumps_left > 0:
+				# Doble salto en el aire (Consume un salto disponible)
+				velocity.y = DOUBLE_JUMP_VELOCITY
+				jumps_left -= 1
 
-	# Entrada: Sistema de Salto de Smash (Normal y Doble Salto)
-	if Input.is_action_just_pressed("jump"):
-		if is_on_floor():
-			# Salto normal desde el suelo
-			velocity.y = JUMP_VELOCITY
-		elif jumps_left > 0:
-			# Doble salto en el aire (Consume un salto disponible)
-			velocity.y = DOUBLE_JUMP_VELOCITY
-			jumps_left -= 1
-			# OPCIONAL: Aquí puedes disparar una animación o partículas especiales de doble salto
-			# (ej: play_double_jump_fx())
+		# Entrada: Atravesar plataformas semisólidas (Bajar con "Abajo" + "Salto").
+		if Input.is_action_just_pressed("bend") and is_on_floor() and not _dropping_through and not is_attacking:
+			_do_drop_through()
 
-	# Entrada: Atravesar plataformas semisólidas (Bajar con "Abajo" + "Salto").
-	if Input.is_action_just_pressed("bend") and is_on_floor() and not _dropping_through and not is_attacking:
-		_do_drop_through()
+		# Disparadores de Ataque Universales.
+		if Input.is_action_just_pressed("attack_normal"):
+			ejecutar_ataque_normal() 
+			
+		if Input.is_action_just_pressed("attack_special"):
+			ejecutar_ataque_especial() 
 
-	# Disparadores de Ataque Universales (Llaman a las funciones virtuales de combate).
-	if Input.is_action_just_pressed("attack_normal"):
-		ejecutar_ataque_normal() 
-		
-	if Input.is_action_just_pressed("attack_special"):
-		ejecutar_ataque_especial() 
+		# Sistema de Seguridad de carga
+		if is_charging and not is_attacking:
+			is_charging = false
+			charge_time = 0.0
+			return
 
-	# Sistema de Seguridad: Si el personaje fue interrumpido (ej. por Stun) mientras cargaba, 
-	# cancelamos los estados de carga inmediatamente.
-	if is_charging and not is_attacking:
-		is_charging = false
-		charge_time = 0.0
-		return
+		# Acumulación de tiempo de carga controlado únicamente por el dueño.
+		if is_charging and is_multiplayer_authority():
+			charge_time += delta
+			if charge_time >= 4.0:
+				disparar_ataque_especial_cargado()
 
-	# Acumulación de tiempo de carga (Suma delta frame a frame) controlado únicamente por el dueño.
-	# Si se llega al límite máximo de retención (4 segundos), dispara el ataque de forma automática.
-	if is_charging and is_multiplayer_authority():
-		charge_time += delta
-		if charge_time >= 4.0:
-			disparar_ataque_especial_cargado()
-
-	# Control de Movimiento Horizontal e Inercia cuando el jugador NO está aturdido.
-	if not is_stunned:
-		var direction := Input.get_axis("move_left", "move_right")
-		if direction:
-			velocity.x = direction * SPEED
-			facing = 1 if direction > 0 else -1
+		# Control de Movimiento Horizontal e Inercia cuando el jugador NO está aturdido.
+		if not is_stunned:
+			var direction := Input.get_axis("move_left", "move_right")
+			if direction:
+				velocity.x = direction * SPEED
+				facing = 1 if direction > 0 else -1
+			else:
+				velocity.x = move_toward(velocity.x, 0, SPEED)
 		else:
-			velocity.x = move_toward(velocity.x, 0, SPEED)
+			# Si está aturdido (Stun por golpe), pierde control total y la fricción lo frena.
+			if is_on_floor():
+				velocity.x = move_toward(velocity.x, 0, SPEED * delta * 10)
+	
 	else:
-		# Si está aturdido (Stun por golpe), pierde control total y la fricción del suelo lo frena.
+		# ── COMPORTAMIENTO EXCLUSIVO DEL DUMMY CUANDO RECIBE UN GOLPE ──────────
+		# Al no tener dirección de palanca, si es empujado por un golpe de TTS,
+		# la fricción del suelo lo irá frenando gradualmente hasta detenerse.
 		if is_on_floor():
+			# Usamos una desaceleración fluida
 			velocity.x = move_toward(velocity.x, 0, SPEED * delta * 10)
 
+	# ── PROCESAMIENTO COMÚN FINAL ──────────────────────────────────────────
 	# Función nativa de Godot que procesa colisiones y desliza al cuerpo sobre el mapa.
 	move_and_slide()
 	
