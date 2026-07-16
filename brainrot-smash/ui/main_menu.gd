@@ -34,12 +34,12 @@ func _on_tutorial_pressed() -> void:
 	Game.players.clear()
 	
 	# ID 1: Jugador Principal (TTS)
-	var p1 = Statics.PlayerData.new(1, "Jugador (TTS)")
+	var p1 = Statics.PlayerData.new(1, "TT Sahur")
 	p1.character = 0 # <── CAMBIADO AQUÍ (Índice de TTS en player_scenes de main.gd)
 	Game.add_player(p1)
 	
 	# ID 2: Bot Estático (Tralalero)
-	var p2 = Statics.PlayerData.new(2, "Tralalero (Entrenamiento)")
+	var p2 = Statics.PlayerData.new(2, "Tralalero")
 	p2.character = 2 # <── CAMBIADO AQUÍ (Índice de Tralalero en player_scenes de main.gd)
 	Game.add_player(p2)
 	

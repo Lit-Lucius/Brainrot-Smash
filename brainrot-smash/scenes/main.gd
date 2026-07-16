@@ -39,13 +39,19 @@ func _ready() -> void:
 		# ── LÓGICA DE BOT ESTÁTICO EN TUTORIAL ──────────────────────────────
 		# Si estamos en tutorial y es el segundo jugador (ID 2, Tralalero)
 		if Game.is_tutorial and player_data.id == 2:
-			# Desactivamos sus scripts de procesamiento/físicas para que no se mueva ni ataque
-			player_inst.set_process(false)
-			player_inst.set_physics_process(false)
-			# Si tiene algún MultiplayerSynchronizer que sincronice inputs, lo apagamos
+			# 1. ¡LA CLAVE! Le damos la autoridad de físicas al jugador local (ID 1)
+			# Esto hace que tu juego empiece a calcular su gravedad, caiga y reciba golpes.
+			player_inst.set_multiplayer_authority(1)
+			
+			# 2. Desactivamos el sincronizador de red para que no busque inputs del rival
 			var synchronizer = player_inst.get_node_or_null("MultiplayerSynchronizer")
 			if synchronizer:
 				synchronizer.set_process(false)
+				synchronizer.set_physics_process(false)
+			
+			# 3. Si tu script de personaje tiene la variable de Dummy, la activamos
+			if "is_dummy" in player_inst:
+				player_inst.is_dummy = true
 
 	# HUD normal
 	var hud: Node = (load("res://ui/hud.tscn") as PackedScene).instantiate()

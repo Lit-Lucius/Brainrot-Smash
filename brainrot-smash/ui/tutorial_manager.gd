@@ -7,27 +7,31 @@ signal tutorial_step_changed(step_index: int)
 var current_step: int = 0
 var tutorial_active: bool = false
 
-# Lista de instrucciones del tutorial paso a paso
+# Lista de instrucciones del tutorial paso a paso con BBCode de colores
 var tutorial_steps: Array[Dictionary] = [
 	{
 		"title": "BIENVENIDO A SMASH BRAINROT",
 		"desc": "¡Aquí aprenderás las bases de la locura y el meme dominador!"
 	},
 	{
+		"title": "¿CÓMO FUNCIONA EL DAÑO?",
+		"desc": "A diferencia de otros juegos, aquí el porcentaje de daño [color=#ff4d4d][b]acumulado (%)[/b][/color] hace que salgas volando [color=#ff4d4d][b]más lejos[/b][/color] con cada golpe."
+	},
+	{
 		"title": "MOVIMIENTO BÁSICO",
 		"desc": "Usa las teclas [color=#ffd91a][b]A y D[/b][/color] (o flechas) para moverte a la izquierda y derecha.\nPresiona [color=#ffd91a][b]W[/b][/color] (o flecha arriba) para saltar."
 	},
 	{
+		"title": "MOVIMIENTO BÁSICO",
+		"desc": "Prueba también presionar [color=#ffd91a][b]S[/b][/color] (o flecha abajo) sobre una plataforma para [color=#ffd91a][b]bajar[/b][/color] de ella."
+	},
+	{
 		"title": "ATAQUE BÁSICO",
-		"desc": "Presiona [color=#ffd91a][b]J[/b][/color] (o botón de ataque básico) para golpear.\nPuedes presionar el botón repetidamente para hacer un combo de hasta [color=#ffd91a][b]3 golpes[/b][/color]."
+		"desc": "Presiona [color=#ffd91a][b]Click Derecho[/b][/color] para golpear.\nPuedes presionar el botón repetidamente para hacer un combo de hasta [color=#ffd91a][b]3 golpes[/b][/color]."
 	},
 	{
 		"title": "ATAQUES ESPECIALES",
-		"desc": "Presiona [color=#ffd91a][b]K[/b][/color] (o botón de especial).\nLos ataques especiales definen tu personaje y hacen mucho más daño."
-	},
-	{
-		"title": "¿CÓMO FUNCIONA EL DAÑO?",
-		"desc": "A diferencia de otros juegos, aquí el porcentaje de daño [color=#ff4d4d][b]acumulado (%)[/b][/color] hace que salgas volando [b]más lejos[/b] con cada golpe."
+		"desc": "Presiona [color=#ffd91a][b]Click Izquierdo[/b][/color] (o botón de especial).\nLos ataques especiales definen tu personaje y, mientras [color=#ffd91a][b]más tiempo[/b][/color] los cargues, más daño hacen."
 	},
 	{
 		"title": "¿CÓMO SE GANA?",
