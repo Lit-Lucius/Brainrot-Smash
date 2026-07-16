@@ -3,8 +3,12 @@
 [ext_resource type="PackedScene" uid="uid://bf6i4yl05rqly" path="res://scenes/player.tscn" id="1_ca2s6"]
 [ext_resource type="Texture2D" uid="uid://b2s22uyg6ad7n" path="res://Animaciones/Popeye/Popeye Idle.png" id="2_75o87"]
 [ext_resource type="Texture2D" uid="uid://dq88o5l5aahj" path="res://Animaciones/Popeye/Popeye Jump.png" id="3_pdx72"]
+[ext_resource type="AudioStream" uid="uid://c6pdie6roe1fs" path="res://Sonidos/Recibir daño/Daño humano (popeye).mp3" id="3_rf5or"]
+[ext_resource type="AudioStream" uid="uid://cdwri82r31ewv" path="res://Sonidos/Golpes/Carga giratoria (popeye o cadccesito).mp3" id="4_4vyy1"]
 [ext_resource type="Texture2D" uid="uid://baxphxuk4nqia" path="res://Animaciones/Popeye/Popeye Attack.png" id="4_maldy"]
 [ext_resource type="Texture2D" uid="uid://b8k5fta7qcsqx" path="res://Animaciones/Popeye/Popeye Walk.png" id="5_hblto"]
+[ext_resource type="AudioStream" uid="uid://bh0104558arpt" path="res://Sonidos/Golpes/Golpe de dibujo (cualquiera ).mp3" id="5_p70yq"]
+[ext_resource type="AudioStream" uid="uid://sc828mndmijt" path="res://Sonidos/Golpes/Golpe seco (TTS quizas).mp3" id="6_q3vk0"]
 [ext_resource type="Texture2D" uid="uid://ca4xk533207b2" path="res://Animaciones/Popeye/Popeye Special Attack.png" id="6_rf5or"]
 [ext_resource type="Texture2D" uid="uid://dn72yjfv6ap3k" path="res://assets/TungTungSahur/TTS Attack.png" id="7_4vyy1"]
 [ext_resource type="Texture2D" uid="uid://bllvoalwdcdhu" path="res://assets/TungTungSahur/TTS Jump.png" id="8_p70yq"]
@@ -969,9 +973,13 @@ height = 18.362358
 
 [node name="Player" unique_id=787759944 instance=ExtResource("1_ca2s6")]
 script = ExtResource("20_script")
+sfx_damage = ExtResource("3_rf5or")
+sfx_charge = ExtResource("4_4vyy1")
+sfx_attack_normal = ExtResource("5_p70yq")
+sfx_attack_special = ExtResource("6_q3vk0")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
-position = Vector2(-25.999998, -0.99999994)
+position = Vector2(-30.999998, -0.99999994)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("2_75o87")
 offset = Vector2(40, 0)
@@ -1002,7 +1010,7 @@ position = Vector2(0, -35)
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaGolpe" index="0" unique_id=589000389]
-position = Vector2(50, -7)
+position = Vector2(20.999996, -6.9999995)
 rotation = 1.3962634
 shape = SubResource("CapsuleShape2D_golpe_popeye")
 
@@ -1010,7 +1018,7 @@ shape = SubResource("CapsuleShape2D_golpe_popeye")
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaGolpe2" index="0" unique_id=1384696653]
-position = Vector2(55, -9)
+position = Vector2(20, 0)
 rotation = 1.5707964
 shape = SubResource("CapsuleShape2D_g4v7s")
 
@@ -1018,7 +1026,7 @@ shape = SubResource("CapsuleShape2D_g4v7s")
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaGancho" index="0" unique_id=381694525]
-position = Vector2(50, -21)
+position = Vector2(20, -22)
 rotation = 0.63529986
 shape = SubResource("CapsuleShape2D_yf5fn")
 
@@ -1026,6 +1034,6 @@ shape = SubResource("CapsuleShape2D_yf5fn")
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaEspecial" index="0" unique_id=2010092028]
-position = Vector2(65, 0)
+position = Vector2(34.999996, 0)
 rotation = 1.6982054
 shape = SubResource("CapsuleShape2D_57qmd")

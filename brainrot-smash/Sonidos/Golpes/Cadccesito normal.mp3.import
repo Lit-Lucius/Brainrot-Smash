@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dc1tp2orowj28"
+path="res://.godot/imported/Cadccesito normal.mp3-8b13dd94c88a66a932ef00f1d0764385.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Golpes/Cadccesito normal.mp3"
+dest_files=["res://.godot/imported/Cadccesito normal.mp3-8b13dd94c88a66a932ef00f1d0764385.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

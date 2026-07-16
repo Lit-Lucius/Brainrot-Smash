@@ -20,6 +20,7 @@ var _players_respawning: Array[String] = []
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	AudioManager.play_music(AudioManager.music_battle)
 	if Game.players.is_empty():
 		Game.players.append(Statics.PlayerData.new(1, "Player_1"))
 		Game.players.append(Statics.PlayerData.new(2, "Dummy_2")) 

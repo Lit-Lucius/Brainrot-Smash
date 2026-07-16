@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b6c0ofv0nwey3"
+path="res://.godot/imported/Carga adan.mp3-8727c3147a358b887f9e605d1434923a.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Golpes/Carga adan.mp3"
+dest_files=["res://.godot/imported/Carga adan.mp3-8727c3147a358b887f9e605d1434923a.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0.0
+bpm=140.0
+beat_count=0
+bar_beats=4

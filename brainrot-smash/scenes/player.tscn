@@ -353,3 +353,5 @@ monitorable = false
 [node name="MeleeShape" type="CollisionShape2D" parent="MeleeHitbox" unique_id=198274631]
 position = Vector2(70, -30)
 shape = SubResource("RectangleShape2D_melee")
+
+[node name="SFXPlayer" type="AudioStreamPlayer2D" parent="." unique_id=1978294605]

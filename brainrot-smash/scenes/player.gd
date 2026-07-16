@@ -1,6 +1,13 @@
 extends CharacterBody2D
 class_name Player
 
+@onready var sfx_player: AudioStreamPlayer2D = $SFXPlayer
+
+@export var sfx_damage: AudioStream
+@export var sfx_charge: AudioStream
+@export var sfx_attack_normal: AudioStream
+@export var sfx_attack_special: AudioStream
+
 # =============================================================================
 # --- SEÑALES E INTERFAZ (UI) ---
 # =============================================================================
@@ -287,6 +294,7 @@ func ejecutar_ataque_especial() -> void:
 		velocity.x = 0 
 		
 		play_if_exists(anim_carga_especial)
+		play_charge_sound_rpc.rpc()
 		return
 
 	if is_charging:
@@ -321,6 +329,12 @@ func send_attack_rpc(anim_name: String, tipo: String, damage_amount: int):
 	# mismo golpe, incluso durante un combo donde cada paso usa una animación
 	# distinta — una variable local solo se actualiza en la máquina del dueño.
 	play_if_exists(anim_name)
+	
+	if sfx_player:
+		var sonido := sfx_attack_normal if tipo == "normal" else sfx_attack_special
+		if sonido:
+			sfx_player.stream = sonido
+			sfx_player.play()
 
 	# Hilo de espera (Awaits) para bloquear el estado "is_attacking" mientras dure la acción.
 	if anim_player != null and anim_player.has_animation(anim_name):
@@ -377,6 +391,10 @@ func apply_hit_effects(knockback: Vector2) -> void:
 	is_stunned = true
 	is_attacking = false 
 	is_charging = false
+	
+	if sfx_player and sfx_damage:
+		sfx_player.stream = sfx_damage
+		sfx_player.play()
 	
 	# Flash visual de daño en shader/modulate.
 	if sprite: sprite.modulate = Color(2, 0.3, 0.3, 1)
@@ -522,6 +540,13 @@ func _request_apply_damage(target_path: NodePath, amount: int, attacker_pos: Vec
 	var target := get_node_or_null(target_path)
 	if target and target.has_method("receive_damage"):
 		target.receive_damage(amount, attacker_pos)
+		
+#Sonidos de golpe
+@rpc("any_peer", "call_local", "reliable")
+func play_charge_sound_rpc() -> void:
+	if sfx_player and sfx_charge:
+		sfx_player.stream = sfx_charge
+		sfx_player.play()
 
 
 ## [EJECUCIÓN: Local] Vista previa cosmética e instantánea de haber sido golpeado,

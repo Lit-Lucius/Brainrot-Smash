@@ -51,6 +51,7 @@ var tutorial_steps: Array[Dictionary] = [
 var helper_label: Label
 
 func _ready() -> void:
+	AudioManager.play_music(AudioManager.music_character_select)
 	# 1. Forzar la activación del BBCode en el RichTextLabel
 	desc_label.bbcode_enabled = true
 	

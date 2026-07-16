@@ -2,10 +2,13 @@
 
 [ext_resource type="PackedScene" uid="uid://bf6i4yl05rqly" path="res://scenes/player.tscn" id="1_pxff0"]
 [ext_resource type="Texture2D" uid="uid://bk8kkvrjhq5qy" path="res://Animaciones/Adan/Adan Idle.png" id="2_4osut"]
+[ext_resource type="AudioStream" uid="uid://cy3psip8phlc4" path="res://Sonidos/Recibir daño/Daño humano (adan).mp3" id="3_1npmg"]
 [ext_resource type="Texture2D" uid="uid://cwpyg61w5s4c3" path="res://Animaciones/Adan/Adan Jump.png" id="3_tc4ee"]
 [ext_resource type="Texture2D" uid="uid://dm0esfsx2428q" path="res://Animaciones/Adan/Adan Basic Attack.png" id="4_tobp7"]
 [ext_resource type="Texture2D" uid="uid://c2vkgy0tyq3qq" path="res://Animaciones/Adan/Adan Walk.png" id="5_7ia62"]
+[ext_resource type="AudioStream" uid="uid://hu4efxmos68o" path="res://Sonidos/Golpes/Puño normal (cualquiera).mp3" id="5_onxlr"]
 [ext_resource type="Texture2D" uid="uid://7wbl0eou6c5r" path="res://Animaciones/Adan/Adan Special Attack.png" id="6_1npmg"]
+[ext_resource type="AudioStream" uid="uid://cx4i734vfcv64" path="res://Sonidos/Golpes/Puño cargado (cualquiera especial).mp3" id="6_gdepo"]
 [ext_resource type="Texture2D" uid="uid://dn72yjfv6ap3k" path="res://assets/TungTungSahur/TTS Attack.png" id="7_l3465"]
 [ext_resource type="Texture2D" uid="uid://bllvoalwdcdhu" path="res://assets/TungTungSahur/TTS Jump.png" id="8_onxlr"]
 [ext_resource type="Texture2D" uid="uid://cigm5puw2fpdl" path="res://assets/TungTungSahur/TTS Idle.png" id="9_gdepo"]
@@ -970,6 +973,9 @@ height = 27.999613
 
 [node name="Player" unique_id=787759944 instance=ExtResource("1_pxff0")]
 script = ExtResource("20_script")
+sfx_damage = ExtResource("3_1npmg")
+sfx_attack_normal = ExtResource("5_onxlr")
+sfx_attack_special = ExtResource("6_gdepo")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
 position = Vector2(-36.000004, -24)
@@ -986,15 +992,10 @@ libraries/ = SubResource("AnimationLibrary_6vunw")
 "libraries/Adán" = SubResource("AnimationLibrary_vy84o")
 libraries/Global = SubResource("AnimationLibrary_player")
 
-[node name="MeleeHitbox" parent="." index="9" unique_id=302948571]
-visible = false
-
 [node name="AttackPivot" type="Node2D" parent="." index="10" unique_id=1539944995]
-visible = false
 position = Vector2(0, -35)
 
 [node name="AreaGolpe" type="Area2D" parent="AttackPivot" index="0" unique_id=12832714]
-visible = false
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaGolpe" index="0" unique_id=231659132]
@@ -1005,21 +1006,21 @@ shape = SubResource("CapsuleShape2D_golpe_adan")
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaPunho" index="0" unique_id=2037105206]
-position = Vector2(8, -15)
+position = Vector2(13, -15)
 shape = SubResource("CircleShape2D_g4v7s")
 
 [node name="AreaPunho2" type="Area2D" parent="AttackPivot" index="2" unique_id=1977731858]
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaPunho2" index="0" unique_id=2039535196]
-position = Vector2(19, -15)
+position = Vector2(24, -14)
 shape = SubResource("CircleShape2D_yf5fn")
 
 [node name="AreaKick" type="Area2D" parent="AttackPivot" index="3" unique_id=469928484]
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaKick" index="0" unique_id=148592384]
-position = Vector2(20, 6)
+position = Vector2(25, 7)
 rotation = 1.8186331
 shape = SubResource("CapsuleShape2D_g4v7s")
 
@@ -1027,6 +1028,6 @@ shape = SubResource("CapsuleShape2D_g4v7s")
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaKickEspecial" index="0" unique_id=723583489]
-position = Vector2(20.000002, 1.9999999)
+position = Vector2(25, -4.7683716e-07)
 rotation = 1.7418386
 shape = SubResource("CapsuleShape2D_yf5fn")

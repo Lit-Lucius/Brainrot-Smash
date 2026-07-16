@@ -101,3 +101,9 @@ grow_vertical = 2
 layout_mode = 2
 theme_type_variation = &"Title"
 text = "Multiplayer Example"
+
+[connection signal="pressed" from="MarginContainer/VBoxContainer2/Host" to="." method="_on_host_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer2/Join" to="." method="_on_join_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer2/Tutorial" to="." method="_on_tutorial_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer2/Credits" to="." method="_on_credits_pressed"]
+[connection signal="pressed" from="MarginContainer/VBoxContainer2/Quit" to="." method="_on_quit_pressed"]

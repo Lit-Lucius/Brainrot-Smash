@@ -12,8 +12,8 @@ dest_files=["res://.godot/imported/Musica de pelea 8bit.mp3-cd7f3ebb89b351bb59e5
 
 [params]
 
-loop=false
-loop_offset=0
-bpm=0
+loop=true
+loop_offset=0.0
+bpm=0.0
 beat_count=0
 bar_beats=4

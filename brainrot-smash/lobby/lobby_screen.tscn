@@ -88,3 +88,6 @@ size_flags_vertical = 4
 
 [node name="LobbyPlayer" parent="." unique_id=1117288705 instance=ExtResource("2_684nl")]
 layout_mode = 0
+offset_right = 200.0
+
+[connection signal="pressed" from="MarginContainer2/VBoxContainer/Panel/BackButton" to="LobbyPlayer" method="_on_back_button_pressed"]

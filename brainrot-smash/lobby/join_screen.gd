@@ -23,6 +23,7 @@ extends Control
 @onready var failed_label: Label = $CanvasLayer/MessageContainer/ConnectionFailed/VBoxContainer/Label
 
 func _ready() -> void:
+	AudioManager.play_music(AudioManager.music_lobby)
 	# 1. Configuración de datos iniciales
 	player_name.text = OS.get_environment("USERNAME") + (str(randi() % 1000) if OS.has_feature("editor") else "")
 	join_button.pressed.connect(_join)
@@ -200,3 +201,15 @@ func _apply_visual_style() -> void:
 
 	error_label.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
 	error_label.add_theme_font_size_override("font_size", 13)
+
+
+func _on_back_button_pressed() -> void:
+	AudioManager.play_menu_select()
+
+
+func _on_join_button_pressed() -> void:
+	AudioManager.play_menu_select()
+
+
+func _on_cancel_button_pressed() -> void:
+	AudioManager.play_menu_select()

@@ -4,7 +4,10 @@
 [ext_resource type="Script" uid="uid://bjpwfgyq6xagd" path="res://characters/cadccesito.gd" id="2_eu4lr"]
 [ext_resource type="Texture2D" uid="uid://bqm6mpxi5g2mu" path="res://Animaciones/CadCCesito/CadCCesito Walk.png" id="2_lesxv"]
 [ext_resource type="Texture2D" uid="uid://kyk0fs6xk4li" path="res://Animaciones/CadCCesito/CadCCesito Jump.png" id="3_eu4lr"]
+[ext_resource type="AudioStream" uid="uid://da88g34s8jcut" path="res://Sonidos/Recibir daño/Recibir daño (cadccesito quizas).mp3" id="3_wiadm"]
+[ext_resource type="AudioStream" uid="uid://dc1tp2orowj28" path="res://Sonidos/Golpes/Cadccesito normal.mp3" id="4_75w2v"]
 [ext_resource type="Texture2D" uid="uid://cqlem6sml44t" path="res://Animaciones/CadCCesito/CadCCesito Attack.png" id="4_wiadm"]
+[ext_resource type="AudioStream" uid="uid://1u82s11perhf" path="res://Sonidos/Golpes/Daño cadccesito especial.mp3" id="5_64pop"]
 [ext_resource type="Texture2D" uid="uid://usto0imxjowd" path="res://Animaciones/CadCCesito/CadCCesito Idle.png" id="5_75w2v"]
 [ext_resource type="Texture2D" uid="uid://da4s7ln0sgo4e" path="res://Animaciones/CadCCesito/CadCCesito Special Attack.png" id="6_64pop"]
 [ext_resource type="Texture2D" uid="uid://dn72yjfv6ap3k" path="res://assets/TungTungSahur/TTS Attack.png" id="7_ak377"]
@@ -1007,6 +1010,9 @@ height = 38.0
 
 [node name="Player" unique_id=787759944 instance=ExtResource("1_0rqqw")]
 script = ExtResource("2_eu4lr")
+sfx_damage = ExtResource("3_wiadm")
+sfx_attack_normal = ExtResource("4_75w2v")
+sfx_attack_special = ExtResource("5_64pop")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
 position = Vector2(-6, 0)
@@ -1026,14 +1032,10 @@ libraries/ = SubResource("AnimationLibrary_3xyl4")
 libraries/CadCCesito = SubResource("AnimationLibrary_lqv2n")
 libraries/TTS = SubResource("AnimationLibrary_player")
 
-[node name="MeleeHitbox" parent="." index="9" unique_id=302948571]
-visible = false
-
 [node name="AttackPivot" type="Node2D" parent="." index="10" unique_id=2091356609]
 position = Vector2(0, -33)
 
 [node name="area_punho_panda" type="Area2D" parent="AttackPivot" index="0" unique_id=1062570793]
-visible = false
 monitoring = false
 
 [node name="CollisionShape2d" type="CollisionShape2D" parent="AttackPivot/area_punho_panda" index="0" unique_id=1377671171]
@@ -1041,7 +1043,6 @@ position = Vector2(48, 7)
 shape = SubResource("CapsuleShape2D_g4v7s")
 
 [node name="area_screamer_panda" type="Area2D" parent="AttackPivot" index="1" unique_id=2126809484]
-visible = false
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/area_screamer_panda" index="0" unique_id=219871457]
@@ -1049,7 +1050,6 @@ position = Vector2(68.5, -3.5)
 shape = SubResource("RectangleShape2D_g4v7s")
 
 [node name="area_cabeza_panda" type="Area2D" parent="AttackPivot" index="2" unique_id=1568612697]
-visible = false
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/area_cabeza_panda" index="0" unique_id=538029789]

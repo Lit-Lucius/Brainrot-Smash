@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bx7ymqn05r4d8"]
 
-[ext_resource type="Script" uid="uid://cv3kpjsh8wn2t" path="res://lobby/character_select_screen.gd" id="1_csscr"]
+[ext_resource type="Script" uid="uid://cl382dwvxl1a5" path="res://lobby/character_select_screen.gd" id="1_csscr"]
 
-[node name="CharacterSelectScreen" type="Control"]
+[node name="CharacterSelectScreen" type="Control" unique_id=1736377597]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

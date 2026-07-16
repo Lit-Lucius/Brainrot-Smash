@@ -10,6 +10,7 @@ extends Control
 @onready var logo_rect: TextureRect = $MarginContainer2/TextureRect
 
 func _ready() -> void:
+	AudioManager.play_music(AudioManager.music_lobby)
 	# 1. Configurar eventos de botones
 	quit.pressed.connect(func() -> void: get_tree().quit())
 	host.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://lobby/host_screen.tscn"))
@@ -27,7 +28,7 @@ func _ready() -> void:
 	host.grab_focus()
 	
 func _on_tutorial_pressed() -> void:
-	# 1. Limpiar cualquier estado previo
+	AudioManager.play_menu_select()
 	Lobby.reset()
 	Game.is_tutorial = true # ¡Marcamos que inicia el tutorial!
 	
@@ -141,3 +142,19 @@ func _apply_visual_style() -> void:
 	logo_panel.add_theme_stylebox_override("panel", logo_style)
 	logo_panel.add_child(logo_rect)
 	parent_container.add_child(logo_panel)
+
+
+func _on_host_pressed() -> void:
+	AudioManager.play_menu_select()
+
+
+func _on_join_pressed() -> void:
+	AudioManager.play_menu_select()
+
+
+func _on_credits_pressed() -> void:
+	AudioManager.play_menu_select()
+
+
+func _on_quit_pressed() -> void:
+	AudioManager.play_menu_select()

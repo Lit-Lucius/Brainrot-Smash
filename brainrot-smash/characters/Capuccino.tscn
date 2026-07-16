@@ -3,8 +3,11 @@
 [ext_resource type="PackedScene" uid="uid://bf6i4yl05rqly" path="res://scenes/player.tscn" id="1_rfxqk"]
 [ext_resource type="Texture2D" uid="uid://g2g5njakrqdp" path="res://Animaciones/Capuccino/Capuccino Idle.png" id="2_rbi0b"]
 [ext_resource type="Texture2D" uid="uid://dlcfhcld3cdn8" path="res://Animaciones/Capuccino/Capuccino Jump.png" id="3_6k4ou"]
+[ext_resource type="AudioStream" uid="uid://b4i525yynhvxt" path="res://Sonidos/Recibir daño/Recibir daño (cualquier wea no humana).mp3" id="3_c4n0a"]
 [ext_resource type="Texture2D" uid="uid://c0j54yr006huh" path="res://Animaciones/Capuccino/Capuccino Attack.png" id="4_iup15"]
+[ext_resource type="AudioStream" uid="uid://bbb7ua1bl7vy2" path="res://Sonidos/Golpes/Golpe cortante (estoy escribiendo cualquier wea aksdjaksd).mp3" id="4_vrmmj"]
 [ext_resource type="Texture2D" uid="uid://6sn1pgik1rh7" path="res://Animaciones/Capuccino/Capuccino Walk.png" id="5_c4n0a"]
+[ext_resource type="AudioStream" uid="uid://dknfpxt2rx63g" path="res://Sonidos/Golpes/Puño fuerte (capuccino quizas).mp3" id="5_cu8ku"]
 [ext_resource type="Texture2D" uid="uid://bnwgtdswe044g" path="res://Animaciones/Capuccino/Capuccino Special Attack.png" id="6_vrmmj"]
 [ext_resource type="Texture2D" uid="uid://dn72yjfv6ap3k" path="res://assets/TungTungSahur/TTS Attack.png" id="7_cu8ku"]
 [ext_resource type="Texture2D" uid="uid://bllvoalwdcdhu" path="res://assets/TungTungSahur/TTS Jump.png" id="8_o6bh1"]
@@ -595,7 +598,7 @@ tracks/3/keys = {
 
 [sub_resource type="Animation" id="Animation_qd427"]
 resource_name = "Special Attack (Jump blade)"
-length = 1.2
+length = 0.9
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -639,7 +642,7 @@ tracks/3/path = NodePath("Sprite2D:frame")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8, 1),
+"times": PackedFloat32Array(0, 0.2, 0.3, 0.4, 0.5, 0.7),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [2, 3, 4, 5, 6, 7]
@@ -965,6 +968,9 @@ radius = 3.0
 
 [node name="Player" unique_id=787759944 instance=ExtResource("1_rfxqk")]
 script = ExtResource("20_script")
+sfx_damage = ExtResource("3_c4n0a")
+sfx_attack_normal = ExtResource("4_vrmmj")
+sfx_attack_special = ExtResource("5_cu8ku")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
 position = Vector2(-3, 0)
@@ -986,9 +992,6 @@ libraries/ = SubResource("AnimationLibrary_neyai")
 libraries/Capuccino = SubResource("AnimationLibrary_u5n8f")
 libraries/TTS = SubResource("AnimationLibrary_player")
 
-[node name="MeleeHitbox" parent="." index="9" unique_id=302948571]
-visible = false
-
 [node name="AttackPivot" type="Node2D" parent="." index="10" unique_id=489502961]
 position = Vector2(0, -45)
 
@@ -1001,7 +1004,6 @@ rotation = 0.7766715
 shape = SubResource("CapsuleShape2D_6k4ou")
 
 [node name="AreaSable2" type="Area2D" parent="AttackPivot" index="1" unique_id=2026618720]
-visible = false
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaSable2" index="0" unique_id=308491890]
@@ -1010,7 +1012,6 @@ rotation = 0.76096356
 shape = SubResource("CapsuleShape2D_g4v7s")
 
 [node name="AreaZapato" type="Area2D" parent="AttackPivot" index="2" unique_id=1272935286]
-visible = false
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaZapato" index="0" unique_id=1060451747]
