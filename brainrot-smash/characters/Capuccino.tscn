@@ -967,7 +967,7 @@ radius = 3.0
 script = ExtResource("20_script")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
-position = Vector2(-29, 0)
+position = Vector2(-3, 0)
 texture = ExtResource("2_rbi0b")
 hframes = 4
 

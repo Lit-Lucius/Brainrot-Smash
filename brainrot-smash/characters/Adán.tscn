@@ -539,7 +539,7 @@ tracks/3/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [6]
+"values": [5]
 }
 
 [sub_resource type="Animation" id="Animation_xtmhj"]
@@ -972,7 +972,7 @@ height = 27.999613
 script = ExtResource("20_script")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
-position = Vector2(-45.999996, -24)
+position = Vector2(-36.000004, -24)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("2_4osut")
 offset = Vector2(51.71428, 34.285713)

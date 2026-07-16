@@ -971,7 +971,7 @@ height = 18.362358
 script = ExtResource("20_script")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
-position = Vector2(-23.000002, -0.99999994)
+position = Vector2(-25.999998, -0.99999994)
 scale = Vector2(0.7, 0.7)
 texture = ExtResource("2_75o87")
 offset = Vector2(40, 0)
