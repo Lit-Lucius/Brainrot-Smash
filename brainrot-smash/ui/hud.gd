@@ -172,7 +172,8 @@ func _build_player_panel(parent: Control, data: Statics.PlayerData,
 	right.add_child(stock_row)
 
 	var icons: Array = []
-	for _i in MAX_STOCKS:
+	# CAMBIO AQUÍ: Usamos Game.match_stocks en lugar de la constante fija MAX_STOCKS
+	for _i in Game.match_stocks:
 		var dot := _make_stock_dot(color)
 		stock_row.add_child(dot)
 		icons.append(dot)
@@ -236,10 +237,13 @@ func _on_stocks_updated(new_stocks: int, player_id: int) -> void:
 	for i in icons.size():
 		var s := StyleBoxFlat.new()
 		s.set_corner_radius_all(20)
+		# Si el índice del círculo es menor que la cantidad de vidas actuales, lo encendemos
 		if i < new_stocks:
 			s.bg_color    = player_color
 			s.shadow_color = Color(0, 0, 0, 0.5)
 			s.shadow_size   = 3
 		else:
 			s.bg_color = STOCK_EMPTY
+			# Opcional: quitamos la sombra a los círculos vacíos para que se vean planos
+			s.shadow_size = 0 
 		icons[i].add_theme_stylebox_override("panel", s)

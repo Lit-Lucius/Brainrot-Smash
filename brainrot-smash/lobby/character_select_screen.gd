@@ -59,19 +59,26 @@ var start_game_button: Button
 
 
 func _ready() -> void:
-	# 1. Construir la interfaz de manera dinámica
+	# 1. Recuperar el personaje que este jugador ya tenía seleccionado previamente (si existe)
+	var current_player: Statics.PlayerData = Game.get_current_player()
+	if current_player and current_player.character >= 0:
+		selected_index = current_player.character
+	else:
+		selected_index = 0 # Valor por defecto si es la primera vez que entra
+
+	# 2. Construir la interfaz de manera dinámica
 	_build_ui()
 	_refresh_selection()
 	confirm_button.grab_focus()
 
-	# 2. Conectar señales de red de tu clase "Game"
+	# 3. Conectar señales de red de tu clase "Game"
 	Game.players_updated.connect(_handle_players_updated)
 	Game.player_updated.connect(_handle_player_updated)
 	Game.vote_updated.connect(func(_id: int) -> void: _handle_vote_updated())
 
-	# 3. Inicializar valores por red
+	# 4. Inicializar valores por red
 	stocks_value_label.text = "Stocks: " + str(Game.match_stocks)
-	_handle_players_updated() # Forzar primera actualización de rivales
+	_handle_players_updated() # Forzar primera actualización de rivales para ver al oponente real
 	_update_controls_state()
 
 

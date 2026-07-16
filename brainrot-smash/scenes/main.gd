@@ -128,5 +128,10 @@ func _regresar_a_sala_espera() -> void:
 	# Reactivamos la física antes del cambio para evitar congelamientos futuros
 	set_physics_process(true)
 	
-	# Cambiamos a la pantalla de espera manteniendo la conexión de red intacta
+	# Reiniciamos el estado "Listo" (vote) localmente para que nadie empiece bloqueado
+	var current_player = Game.get_current_player()
+	if current_player:
+		current_player.vote = false
+	
+	# Cambiamos a la pantalla de selección
 	get_tree().change_scene_to_file("res://lobby/character_select_screen.tscn")
