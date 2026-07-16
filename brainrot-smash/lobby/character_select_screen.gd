@@ -41,12 +41,14 @@ var selected_index: int = 0
 var slots: Array = []
 
 # --- REFERENCIAS DE UI PROPIAS ---
+var my_username_label: Label     # <--- Nueva (Folleto superior tuyo)
 var preview_texture_rect: TextureRect
 var preview_name_label: Label
-var my_panel_style: StyleBoxFlat # Guardado para poder modular a verde cuando estés "Listo"
+var my_panel_style: StyleBoxFlat
 var confirm_button: Button
 
 # --- REFERENCIAS DE UI DEL RIVAL ---
+var rival_username_label: Label  # <--- Nueva (Folleto superior del rival)
 var rival_panel: PanelContainer
 var rival_texture_rect: TextureRect
 var rival_name_label: Label
@@ -248,12 +250,14 @@ func _build_my_preview_panel() -> PanelContainer:
 	inner.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(inner)
 
-	var role_tag := Label.new()
-	role_tag.text = "TÚ"
-	role_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	role_tag.add_theme_font_size_override("font_size", 14)
-	role_tag.add_theme_color_override("font_color", Color(0.8, 0.8, 1.0, 0.7))
-	inner.add_child(role_tag)
+	# Modificado: Usamos una variable de clase y le asignamos tu nombre real
+	my_username_label = Label.new()
+	var current_player = Game.get_current_player()
+	my_username_label.text = current_player.name if current_player else "TÚ"
+	my_username_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	my_username_label.add_theme_font_size_override("font_size", 14)
+	my_username_label.add_theme_color_override("font_color", Color(0.8, 0.8, 1.0, 0.7))
+	inner.add_child(my_username_label)
 
 	preview_texture_rect = TextureRect.new()
 	preview_texture_rect.custom_minimum_size = Vector2(150, 160)
@@ -293,14 +297,15 @@ func _build_rival_preview_panel() -> PanelContainer:
 	var inner := VBoxContainer.new()
 	inner.add_theme_constant_override("separation", 10)
 	inner.alignment = BoxContainer.ALIGNMENT_CENTER
-	rival_panel.add_child(inner)
+	panel_layout_fix(inner) # Soporte interno de layout
 
-	var role_tag := Label.new()
-	role_tag.text = "RIVAL"
-	role_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	role_tag.add_theme_font_size_override("font_size", 14)
-	role_tag.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4, 0.7))
-	inner.add_child(role_tag)
+	# Modificado: Usamos una variable de clase para actualizar su nombre dinámicamente
+	rival_username_label = Label.new()
+	rival_username_label.text = "RIVAL"
+	rival_username_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rival_username_label.add_theme_font_size_override("font_size", 14)
+	rival_username_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4, 0.7))
+	inner.add_child(rival_username_label)
 
 	rival_texture_rect = TextureRect.new()
 	rival_texture_rect.custom_minimum_size = Vector2(150, 160)
@@ -321,6 +326,10 @@ func _build_rival_preview_panel() -> PanelContainer:
 	inner.add_child(rival_name_label)
 
 	return rival_panel
+
+# Helper para añadir el inner container de forma segura
+func panel_layout_fix(inner: VBoxContainer) -> void:
+	rival_panel.add_child(inner)
 
 
 # --- SISTEMA DE LOGICA MULTIJUGADOR Y SINCRONIZACIÓN ---
@@ -445,13 +454,17 @@ func _update_rival_visuals() -> void:
 	var rival_style: StyleBoxFlat = rival_panel.get_theme_stylebox("panel")
 
 	if rival_found:
+		# 1. Actualizar el Username del oponente arriba
+		rival_username_label.text = rival_found.name
+
+		# 2. Actualizar la foto y el nombre del personaje abajo
 		var index: int = rival_found.character
 		if index >= 0 and index < CHARACTERS.size():
 			var char_data = CHARACTERS[index]
-			rival_name_label.text = rival_found.name + "\n(" + char_data.name + ")"
+			rival_name_label.text = char_data.name # <--- ¡Solo el nombre del personaje!
 			rival_texture_rect.texture = load(char_data.texture_path) as Texture2D
 		else:
-			rival_name_label.text = rival_found.name + "\nElegiendo..."
+			rival_name_label.text = "Elegiendo..."
 			rival_texture_rect.texture = null
 
 		# Pintar de verde si el rival ya confirmó (está Listo)
@@ -463,6 +476,7 @@ func _update_rival_visuals() -> void:
 			rival_style.bg_color = Color(0.06, 0.06, 0.15)
 	else:
 		# No hay oponente conectado aún
+		rival_username_label.text = "RIVAL"
 		rival_name_label.text = "Esperando rival..."
 		rival_texture_rect.texture = null
 		rival_style.border_color = Color(0.3, 0.3, 0.5, 0.6)
