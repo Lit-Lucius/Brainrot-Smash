@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://dfcq68mtg54lf"]
+
+[ext_resource type="Script" uid="uid://b3y5arovyyq1q" path="res://ui/tutorial_manager.gd" id="1_7g36n"]
+
+[node name="TutorialManager" type="CanvasLayer" unique_id=300694131]
+script = ExtResource("1_7g36n")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1440944230]
+offset_right = 288.0
+offset_bottom = 77.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=834142992]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1490194182]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="DescLabel" type="RichTextLabel" parent="PanelContainer/VBoxContainer" unique_id=473548290]
+unique_name_in_owner = true
+layout_mode = 2
