@@ -15,6 +15,9 @@ signal vote_updated(id: int)
 
 var match_stocks: int = 3
 
+# Dentro de tu script de autoload/singleton (por ejemplo, Game.gd)
+var is_tutorial: bool = false
+
 var players: Array[Statics.PlayerData] = []
 var change_window_scale : bool = true :
 	set(value):

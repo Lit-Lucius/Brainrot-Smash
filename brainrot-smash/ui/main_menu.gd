@@ -5,6 +5,7 @@ extends Control
 @onready var join: Button = %Join
 @onready var credits: Button = %Credits
 @onready var quit: Button = %Quit
+@onready var tutorial_button: Button = %Tutorial # Asegúrate de crear este botón en tu main_menu.tscn
 @onready var title_label: Label = $MarginContainer3/Label
 @onready var logo_rect: TextureRect = $MarginContainer2/TextureRect
 
@@ -14,12 +15,62 @@ func _ready() -> void:
 	host.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://lobby/host_screen.tscn"))
 	join.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://lobby/join_screen.tscn"))
 	credits.pressed.connect(func() -> void: get_tree().change_scene_to_file("res://ui/credits.tscn"))
-	
+
 	# 2. Aplicar el Estilo Visual Unificado
 	_apply_visual_style()
 	
+	if tutorial_button:
+		tutorial_button.pressed.connect(_on_tutorial_pressed)
+		_apply_tutorial_button_style()
+		
 	# 3. Hacer foco en el primer botón
 	host.grab_focus()
+	
+func _on_tutorial_pressed() -> void:
+	# 1. Limpiar cualquier estado previo
+	Lobby.reset()
+	Game.is_tutorial = true # ¡Marcamos que inicia el tutorial!
+	
+	Game.players.clear()
+	
+	# ID 1: Jugador Principal (TTS)
+	var p1 = Statics.PlayerData.new(1, "TT Sahur")
+	p1.character = 0 # <── CAMBIADO AQUÍ (Índice de TTS en player_scenes de main.gd)
+	Game.add_player(p1)
+	
+	# ID 2: Bot Estático (Tralalero)
+	var p2 = Statics.PlayerData.new(2, "Tralalero")
+	p2.character = 2 # <── CAMBIADO AQUÍ (Índice de Tralalero en player_scenes de main.gd)
+	Game.add_player(p2)
+	
+	# 2. Cargar directamente tu escena principal "main.tscn"
+	var err = get_tree().change_scene_to_file("res://scenes/main.tscn")
+	if err != OK:
+		push_error("No se pudo cargar res://scenes/main.tscn")
+
+
+func _apply_tutorial_button_style() -> void:
+	# Estilo del botón del tutorial para que combine con el resto del menú
+	var btn_normal := StyleBoxFlat.new()
+	btn_normal.bg_color = Color(0.12, 0.12, 0.24, 0.7)
+	btn_normal.set_border_width_all(2)
+	btn_normal.border_color = Color(0.3, 0.3, 0.5, 0.5)
+	btn_normal.set_corner_radius_all(8)
+
+	var btn_hover := StyleBoxFlat.new()
+	btn_hover.bg_color = Color(0.18, 0.18, 0.35, 0.9)
+	btn_hover.set_border_width_all(2)
+	btn_hover.border_color = Color(1.0, 0.85, 0.1, 0.9) # Oro brillante
+	btn_hover.set_corner_radius_all(8)
+	btn_hover.shadow_color = Color(1.0, 0.85, 0.1, 0.12)
+	btn_hover.shadow_size = 5
+
+	tutorial_button.add_theme_stylebox_override("normal", btn_normal)
+	tutorial_button.add_theme_stylebox_override("hover", btn_hover)
+	tutorial_button.add_theme_stylebox_override("focus", btn_hover)
+	tutorial_button.add_theme_color_override("font_color", Color(0.85, 0.85, 0.95))
+	tutorial_button.add_theme_color_override("font_hover_color", Color.WHITE)
+	tutorial_button.add_theme_font_size_override("font_size", 16)
 
 func _apply_visual_style() -> void:
 	# ── Fondo unificado de la pantalla ──────────────────────────────────────

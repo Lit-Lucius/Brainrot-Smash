@@ -17,30 +17,50 @@ var _players_respawning: Array[String] = []
 # Referencia opcional a un Label en tu UI de Main para mostrar el mensaje
 # Si no tienes uno, puedes crear un Label dentro de un CanvasLayer en tu escena Main
 @onready var victory_label: Label = $VictoryLabel
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if Game.players.is_empty():
 		Game.players.append(Statics.PlayerData.new(1, "Player_1"))
-		Game.players.append(Statics.PlayerData.new(2, "Dummy_2")) # Un segundo "muñeco"
+		Game.players.append(Statics.PlayerData.new(2, "Dummy_2")) 
+		
 	for i in Game.players.size():
 		var player_data = Game.players[i]
 		var character_index = clampi(player_data.character, 0, player_scenes.size() - 1)
 		var player_inst = player_scenes[character_index].instantiate()
 		
-		# 1. Asignamos el nombre del nodo primero para evitar colisiones de rutas
 		player_inst.name = str(player_data.id)
-		
-		# 2. LO METEMOS AL ÁRBOL INMEDIATAMENTE (Esto despierta el Label, Synchronizer, etc.)
 		players.add_child(player_inst, true)
 		
-		# 3. AHORA QUE EXISTE EN EL MUNDO, le pasamos la posición y corremos el setup de red
 		var spawn_point = spawn_points.get_child(i)
 		player_inst.global_position = spawn_point.global_position
 		player_inst.setup(player_data)
+		
+		# ── LÓGICA DE BOT ESTÁTICO EN TUTORIAL ──────────────────────────────
+		# Si estamos en tutorial y es el segundo jugador (ID 2, Tralalero)
+		if Game.is_tutorial and player_data.id == 2:
+			# 1. ¡LA CLAVE! Le damos la autoridad de físicas al jugador local (ID 1)
+			# Esto hace que tu juego empiece a calcular su gravedad, caiga y reciba golpes.
+			player_inst.set_multiplayer_authority(1)
+			
+			# 2. Desactivamos el sincronizador de red para que no busque inputs del rival
+			var synchronizer = player_inst.get_node_or_null("MultiplayerSynchronizer")
+			if synchronizer:
+				synchronizer.set_process(false)
+				synchronizer.set_physics_process(false)
+			
+			# 3. Si tu script de personaje tiene la variable de Dummy, la activamos
+			if "is_dummy" in player_inst:
+				player_inst.is_dummy = true
 
-	# HUD: cargado después de que todos los jugadores están en la escena
+	# HUD normal
 	var hud: Node = (load("res://ui/hud.tscn") as PackedScene).instantiate()
 	add_child(hud)
+	
+	# ── INSTANCIAR TUTORIAL EN PANTALLA ─────────────────────────────────────
+	if Game.is_tutorial:
+		var tutorial_ui = load("res://ui/tutorial_manager.tscn").instantiate()
+		add_child(tutorial_ui)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -125,13 +145,18 @@ func show_victory_screen(message: String) -> void:
 
 @rpc("reliable", "call_local")
 func _regresar_a_sala_espera() -> void:
-	# Reactivamos la física antes del cambio para evitar congelamientos futuros
 	set_physics_process(true)
 	
-	# Reiniciamos el estado "Listo" (vote) localmente para que nadie empiece bloqueado
+	# Si estábamos en el tutorial, regresamos directamente al menú principal
+	if Game.is_tutorial:
+		Game.is_tutorial = false # Apagamos la bandera del tutorial
+		Lobby.reset()
+		get_tree().change_scene_to_file("res://ui/main_menu.tscn")
+		return
+		
+	# Comportamiento multijugador normal
 	var current_player = Game.get_current_player()
 	if current_player:
 		current_player.vote = false
 	
-	# Cambiamos a la pantalla de selección
 	get_tree().change_scene_to_file("res://lobby/character_select_screen.tscn")
