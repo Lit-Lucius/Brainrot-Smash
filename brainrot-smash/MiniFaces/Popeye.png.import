@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://vad3jfy7ty54"
-path="res://.godot/imported/WhatsApp Image 2026-07-05 at 10.24.21 PM (1).jpeg-9b82922ac5d8808b597a3bfa180a8768.ctex"
+uid="uid://riegt0gwb5yu"
+path="res://.godot/imported/Popeye.png-5aba4191773426ab609adb86feb907d5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://MiniFaces/WhatsApp Image 2026-07-05 at 10.24.21 PM (1).jpeg"
-dest_files=["res://.godot/imported/WhatsApp Image 2026-07-05 at 10.24.21 PM (1).jpeg-9b82922ac5d8808b597a3bfa180a8768.ctex"]
+source_file="res://MiniFaces/Popeye.png"
+dest_files=["res://.godot/imported/Popeye.png-5aba4191773426ab609adb86feb907d5.ctex"]
 
 [params]
 
