@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://cgsspji18smle"]
 
 [ext_resource type="Theme" uid="uid://bwgdrcgopd0s1" path="res://lobby/lobby_theme.tres" id="1_0ce57"]
-[ext_resource type="PackedScene" uid="uid://iobnvr8f3tkm" path="res://lobby/lobby_player.tscn" id="2_684nl"]
 
 [node name="LobbyScreen" type="Control" unique_id=816912986]
 layout_mode = 3
@@ -85,9 +84,3 @@ offset_bottom = 290.0
 grow_horizontal = 2
 size_flags_horizontal = 4
 size_flags_vertical = 4
-
-[node name="LobbyPlayer" parent="." unique_id=1117288705 instance=ExtResource("2_684nl")]
-layout_mode = 0
-offset_right = 200.0
-
-[connection signal="pressed" from="MarginContainer2/VBoxContainer/Panel/BackButton" to="LobbyPlayer" method="_on_back_button_pressed"]
