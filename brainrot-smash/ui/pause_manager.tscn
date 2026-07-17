@@ -50,12 +50,12 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[node name="PauseManager" type="CanvasLayer"]
+[node name="PauseManager" type="CanvasLayer" unique_id=388014538]
 process_mode = 3
 layer = 100
 script = ExtResource("1_8qftf")
 
-[node name="BackgroundOverlay" type="ColorRect" parent="."]
+[node name="BackgroundOverlay" type="ColorRect" parent="." unique_id=1299613436]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -63,7 +63,7 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.588235)
 
-[node name="ControlPanel" type="PanelContainer" parent="."]
+[node name="ControlPanel" type="PanelContainer" parent="." unique_id=284565727]
 visible = false
 custom_minimum_size = Vector2(350, 250)
 anchors_preset = 8
@@ -79,30 +79,34 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_yf5fn")
 
-[node name="VBox" type="VBoxContainer" parent="ControlPanel"]
+[node name="VBox" type="VBoxContainer" parent="ControlPanel" unique_id=1890295669]
 layout_mode = 2
 theme_override_constants/separation = 15
 
-[node name="TimerLabel" type="Label" parent="ControlPanel/VBox"]
+[node name="TimerLabel" type="Label" parent="ControlPanel/VBox" unique_id=869072611]
 layout_mode = 2
 text = "Tiempo restante: 60s"
 horizontal_alignment = 1
 
-[node name="ControlesVisual" type="RichTextLabel" parent="ControlPanel/VBox"]
+[node name="ControlesVisual" type="RichTextLabel" parent="ControlPanel/VBox" unique_id=1132291188]
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
-text = "[center]Controles del Juego...[/center]"
+text = "[center]
+[font_size=16][color=#ffd91a][b][ W A S D ][/b][/color]  [color=#e0e0f0]Movimiento[/color][/font_size]
+[font_size=16][color=#ffd91a][b][ J ][/b][/color]  [color=#e0e0f0]Ataque Básico[/color][/font_size]
+[font_size=16][color=#ffd91a][b][ K ][/b][/color]  [color=#e0e0f0]Ataque Especial[/color][/font_size]
+[/center]"
 
-[node name="ResumeButton" type="Button" parent="ControlPanel/VBox"]
+[node name="ResumeButton" type="Button" parent="ControlPanel/VBox" unique_id=402927620]
 layout_mode = 2
 text = "Reanudar"
 
-[node name="QuitButton" type="Button" parent="ControlPanel/VBox"]
+[node name="QuitButton" type="Button" parent="ControlPanel/VBox" unique_id=46695818]
 layout_mode = 2
 text = "Terminar Partida"
 
-[node name="TutorialPanel" type="PanelContainer" parent="."]
+[node name="TutorialPanel" type="PanelContainer" parent="." unique_id=431220419]
 visible = false
 custom_minimum_size = Vector2(350, 200)
 anchors_preset = 8
@@ -118,29 +122,29 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_57qmd")
 
-[node name="VBox" type="VBoxContainer" parent="TutorialPanel"]
+[node name="VBox" type="VBoxContainer" parent="TutorialPanel" unique_id=1410450814]
 layout_mode = 2
 theme_override_constants/separation = 20
 alignment = 1
 
-[node name="PreguntaLabel" type="Label" parent="TutorialPanel/VBox"]
+[node name="PreguntaLabel" type="Label" parent="TutorialPanel/VBox" unique_id=1166497692]
 layout_mode = 2
 text = "¿Quieres salir del tutorial?"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="TutorialPanel/VBox"]
+[node name="Spacer" type="Control" parent="TutorialPanel/VBox" unique_id=196652409]
 custom_minimum_size = Vector2(0, 5)
 layout_mode = 2
 
-[node name="TutorialResumeButton" type="Button" parent="TutorialPanel/VBox"]
+[node name="TutorialResumeButton" type="Button" parent="TutorialPanel/VBox" unique_id=333651926]
 layout_mode = 2
 text = "Continuar"
 
-[node name="TutorialQuitButton" type="Button" parent="TutorialPanel/VBox"]
+[node name="TutorialQuitButton" type="Button" parent="TutorialPanel/VBox" unique_id=228178162]
 layout_mode = 2
 text = "Salir del Tutorial"
 
-[node name="NoticePanel" type="PanelContainer" parent="."]
+[node name="NoticePanel" type="PanelContainer" parent="." unique_id=1181332836]
 visible = false
 anchors_preset = 2
 anchor_top = 1.0
@@ -152,7 +156,7 @@ offset_bottom = -25.0
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_g4v7s")
 
-[node name="NoticeLabel" type="Label" parent="NoticePanel"]
+[node name="NoticeLabel" type="Label" parent="NoticePanel" unique_id=35363041]
 layout_mode = 2
 text = "Pausa Solicitada"
 horizontal_alignment = 1
