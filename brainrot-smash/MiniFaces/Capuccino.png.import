@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmyffs5a57obo"
-path="res://.godot/imported/Capuccino.jpeg-30a36e24a65fd637f2b85b1c98b23b5d.ctex"
+uid="uid://dftbm0fdhf2ve"
+path="res://.godot/imported/Capuccino.png-82879aad04579b3ac393ae70aadf96c9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://MiniFaces/Capuccino.jpeg"
-dest_files=["res://.godot/imported/Capuccino.jpeg-30a36e24a65fd637f2b85b1c98b23b5d.ctex"]
+source_file="res://MiniFaces/Capuccino.png"
+dest_files=["res://.godot/imported/Capuccino.png-82879aad04579b3ac393ae70aadf96c9.ctex"]
 
 [params]
 

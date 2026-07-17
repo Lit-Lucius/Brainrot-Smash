@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xywngeyhcu6n"
-path="res://.godot/imported/Adan.jpeg-a222dd96499c15402506da67879c73bb.ctex"
+uid="uid://bbdpq2jmdcfyp"
+path="res://.godot/imported/Tralalero.png-d790ba04223fd18bc8106685f98a4bf0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://MiniFaces/Adan.jpeg"
-dest_files=["res://.godot/imported/Adan.jpeg-a222dd96499c15402506da67879c73bb.ctex"]
+source_file="res://MiniFaces/Tralalero.png"
+dest_files=["res://.godot/imported/Tralalero.png-d790ba04223fd18bc8106685f98a4bf0.ctex"]
 
 [params]
 

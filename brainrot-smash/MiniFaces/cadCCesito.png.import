@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dfrl0w4ax0p2q"
-path="res://.godot/imported/TTS.jpeg-916ba9b16f15ef3e8a69a2f7474722b5.ctex"
+uid="uid://de00wxn2hh4gn"
+path="res://.godot/imported/cadCCesito.png-d27119333530459ad4f067f9a2a09264.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://MiniFaces/TTS.jpeg"
-dest_files=["res://.godot/imported/TTS.jpeg-916ba9b16f15ef3e8a69a2f7474722b5.ctex"]
+source_file="res://MiniFaces/cadCCesito.png"
+dest_files=["res://.godot/imported/cadCCesito.png-d27119333530459ad4f067f9a2a09264.ctex"]
 
 [params]
 
