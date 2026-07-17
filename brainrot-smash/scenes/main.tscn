@@ -39,11 +39,32 @@ spawn_path = NodePath(".")
 [node name="Respawn" type="Marker2D" parent="." unique_id=210798258]
 position = Vector2(556, 180)
 
-[node name="VictoryLabel" type="Label" parent="." unique_id=1313260387]
-offset_left = 373.0
-offset_top = -43.0
-offset_right = 628.0
-offset_bottom = -4.0
+[node name="VictoryUI" type="CanvasLayer" parent="." unique_id=1313260387]
+visible = false
+
+[node name="CenterContainer" type="CenterContainer" parent="VictoryUI"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PanelContainer" type="PanelContainer" parent="VictoryUI/CenterContainer"]
+custom_minimum_size = Vector2(420, 120)
+layout_mode = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="VictoryUI/CenterContainer/PanelContainer"]
+layout_mode = 2
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 25
+theme_override_constants/margin_bottom = 15
+
+[node name="VictoryLabel" type="Label" parent="VictoryUI/CenterContainer/PanelContainer/MarginContainer"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="VictoryCamPoint" type="Marker2D" parent="." unique_id=1458675171]
 position = Vector2(571, 103)

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cg4gy5trem0o"
+path="res://.godot/imported/Carga 2.mp3-311b53dec4adcf821effe6e7e332f649.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Carga de ataques/Carga 2.mp3"
+dest_files=["res://.godot/imported/Carga 2.mp3-311b53dec4adcf821effe6e7e332f649.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

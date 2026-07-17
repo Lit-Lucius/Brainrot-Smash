@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bqm6mpxi5g2mu" path="res://Animaciones/CadCCesito/CadCCesito Walk.png" id="2_lesxv"]
 [ext_resource type="Texture2D" uid="uid://kyk0fs6xk4li" path="res://Animaciones/CadCCesito/CadCCesito Jump.png" id="3_eu4lr"]
 [ext_resource type="AudioStream" uid="uid://da88g34s8jcut" path="res://Sonidos/Recibir daño/Recibir daño (cadccesito quizas).mp3" id="3_wiadm"]
+[ext_resource type="AudioStream" uid="uid://cg4gy5trem0o" path="res://Sonidos/Carga de ataques/Carga 2.mp3" id="4_64pop"]
 [ext_resource type="AudioStream" uid="uid://dc1tp2orowj28" path="res://Sonidos/Golpes/Cadccesito normal.mp3" id="4_75w2v"]
 [ext_resource type="Texture2D" uid="uid://cqlem6sml44t" path="res://Animaciones/CadCCesito/CadCCesito Attack.png" id="4_wiadm"]
 [ext_resource type="AudioStream" uid="uid://1u82s11perhf" path="res://Sonidos/Golpes/Daño cadccesito especial.mp3" id="5_64pop"]
@@ -1011,6 +1012,7 @@ height = 38.0
 [node name="Player" unique_id=787759944 instance=ExtResource("1_0rqqw")]
 script = ExtResource("2_eu4lr")
 sfx_damage = ExtResource("3_wiadm")
+sfx_charge = ExtResource("4_64pop")
 sfx_attack_normal = ExtResource("4_75w2v")
 sfx_attack_special = ExtResource("5_64pop")
 

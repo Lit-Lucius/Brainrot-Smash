@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://g2g5njakrqdp" path="res://Animaciones/Capuccino/Capuccino Idle.png" id="2_rbi0b"]
 [ext_resource type="Texture2D" uid="uid://dlcfhcld3cdn8" path="res://Animaciones/Capuccino/Capuccino Jump.png" id="3_6k4ou"]
 [ext_resource type="AudioStream" uid="uid://b4i525yynhvxt" path="res://Sonidos/Recibir daño/Recibir daño (cualquier wea no humana).mp3" id="3_c4n0a"]
+[ext_resource type="AudioStream" uid="uid://dlgvrgd56i2xf" path="res://Sonidos/Carga de ataques/Carga 3.mp3" id="4_cu8ku"]
 [ext_resource type="Texture2D" uid="uid://c0j54yr006huh" path="res://Animaciones/Capuccino/Capuccino Attack.png" id="4_iup15"]
 [ext_resource type="AudioStream" uid="uid://bbb7ua1bl7vy2" path="res://Sonidos/Golpes/Golpe cortante (estoy escribiendo cualquier wea aksdjaksd).mp3" id="4_vrmmj"]
 [ext_resource type="Texture2D" uid="uid://6sn1pgik1rh7" path="res://Animaciones/Capuccino/Capuccino Walk.png" id="5_c4n0a"]
@@ -306,7 +307,7 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.06, 0.06666667),
+"times": PackedFloat32Array(0.06, 0.1),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
 "args": ["AreaSable2", true],
@@ -319,7 +320,7 @@ tracks/4/keys = {
 
 [sub_resource type="Animation" id="Animation_cap_golpe3"]
 resource_name = "Golpe3"
-length = 0.24
+length = 0.3
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -375,7 +376,7 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.1603, 0.179),
+"times": PackedFloat32Array(0.1603, 0.26666668),
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
 "args": ["AreaZapato", true],
@@ -969,6 +970,7 @@ radius = 3.0
 [node name="Player" unique_id=787759944 instance=ExtResource("1_rfxqk")]
 script = ExtResource("20_script")
 sfx_damage = ExtResource("3_c4n0a")
+sfx_charge = ExtResource("4_cu8ku")
 sfx_attack_normal = ExtResource("4_vrmmj")
 sfx_attack_special = ExtResource("5_cu8ku")
 
@@ -992,10 +994,14 @@ libraries/ = SubResource("AnimationLibrary_neyai")
 libraries/Capuccino = SubResource("AnimationLibrary_u5n8f")
 libraries/TTS = SubResource("AnimationLibrary_player")
 
+[node name="MeleeHitbox" parent="." index="9" unique_id=302948571]
+visible = false
+
 [node name="AttackPivot" type="Node2D" parent="." index="10" unique_id=489502961]
 position = Vector2(0, -45)
 
 [node name="AreaSable" type="Area2D" parent="AttackPivot" index="0" unique_id=1717631033]
+visible = false
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaSable" index="0" unique_id=913978546]
@@ -1007,7 +1013,7 @@ shape = SubResource("CapsuleShape2D_6k4ou")
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaSable2" index="0" unique_id=308491890]
-position = Vector2(25, 3)
+position = Vector2(31, 3)
 rotation = 0.76096356
 shape = SubResource("CapsuleShape2D_g4v7s")
 
@@ -1015,10 +1021,11 @@ shape = SubResource("CapsuleShape2D_g4v7s")
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaZapato" index="0" unique_id=1060451747]
-position = Vector2(24.5, 4)
+position = Vector2(31, 4)
 shape = SubResource("RectangleShape2D_57qmd")
 
 [node name="AreaBlade" type="Area2D" parent="AttackPivot" index="3" unique_id=297662919]
+visible = false
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackPivot/AreaBlade" index="0" unique_id=475034494]
