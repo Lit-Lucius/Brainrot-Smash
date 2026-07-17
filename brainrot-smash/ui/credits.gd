@@ -76,12 +76,21 @@ func _apply_visual_style() -> void:
 	rich_text.text = (
 		"[center]\n" +
 		"[font_size=26][color=#ffd91a][b]SMASH BRAINROT[/b][/color][/font_size]\n" +
-		"[color=#a0a0c8]Un juego de peleas y locura multigeneracional[/color]\n\n" +
-		"[font_size=18][color=#b0b0e6][b]DESARROLLO DE LOBBY & RED[/b][/color][/font_size]\n" +
+		"[color=#a0a0c8]El juego de pelea más cursed y barato[/color]\n\n" +
+		
+		"[font_size=18][color=#b0b0e6][b]LOBBY & ARQUITECTURA DE RED[/b][/color][/font_size]\n" +
 		"[font_size=16]Elías Zelada[/font_size]\n\n" +
-		"[font_size=18][color=#b0b0e6][b]DISEÑO DE INTERFAZ UNIFICADA[/b][/color][/font_size]\n" +
-		"[font_size=16]Gemini AI Collaborator[/font_size]\n\n" +
-		"[font_size=14][color=#66668a]Hecho con Godot Engine 4[/color][/font_size]\n" +
+		
+		"[font_size=18][color=#b0b0e6][b]DESARROLLO DE INTERFAZ & MENÚS[/b][/color][/font_size]\n" +
+		"[font_size=16]Benjamín Silva[/font_size]\n\n" +
+		
+		"[font_size=18][color=#b0b0e6][b]ARTE & ANIMACIÓN DE PERSONAJES[/b][/color][/font_size]\n" +
+		"[font_size=16]Luciano Tapia[/font_size]\n\n" +
+		
+		"[font_size=18][color=#b0b0e6][b]SISTEMA DE COMBATE & SINCRONIZACIÓN NETWORK[/b][/color][/font_size]\n" +
+		"[font_size=16]Renato Núñez[/font_size]\n\n" +
+		
+		"[font_size=14][color=#66668a]Desarrollado con Godot Engine 4[/color][/font_size]\n" +
 		"[/center]"
 	)
 
