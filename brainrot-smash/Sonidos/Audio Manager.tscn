@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://bb8jfovwikfyu"]
+
+[ext_resource type="Script" uid="uid://ddmqxfqlw1npn" path="res://Sonidos/audio_manager.gd" id="1_nro24"]
+[ext_resource type="AudioStream" uid="uid://d38kmkkg4u7he" path="res://Sonidos/Botones/Boton pequeño.mp3" id="2_dn533"]
+[ext_resource type="AudioStream" uid="uid://bil7nn2agwxo5" path="res://Sonidos/Botones/Boton grande.mp3" id="3_ycbvj"]
+[ext_resource type="AudioStream" uid="uid://dcqcp7inc37vv" path="res://Sonidos/Musica/Lobby quizas 2.mp3" id="4_kxrbv"]
+[ext_resource type="AudioStream" uid="uid://cpa7j20tsp4gk" path="res://Sonidos/Musica/Lobby quizas.mp3" id="5_f7xqy"]
+[ext_resource type="AudioStream" uid="uid://dwlysw5ktjtkp" path="res://Sonidos/Musica/Musica de pelea 8bit.mp3" id="6_t5fy2"]
+
+[node name="AudioManager" type="Node2D" unique_id=153459725]
+script = ExtResource("1_nro24")
+sfx_menu_select = ExtResource("2_dn533")
+sfx_menu_confirm = ExtResource("3_ycbvj")
+music_lobby = ExtResource("4_kxrbv")
+music_character_select = ExtResource("5_f7xqy")
+music_battle = ExtResource("6_t5fy2")

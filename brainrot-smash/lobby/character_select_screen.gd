@@ -61,6 +61,7 @@ var start_game_button: Button
 
 
 func _ready() -> void:
+	AudioManager.play_music(AudioManager.music_character_select)
 	# 1. Recuperar el personaje que este jugador ya tenía seleccionado previamente (si existe)
 	var current_player: Statics.PlayerData = Game.get_current_player()
 	if current_player and current_player.character >= 0:
@@ -486,6 +487,8 @@ func _update_rival_visuals() -> void:
 # --- ACCIONES DE BOTONES ---
 
 func _on_confirm_pressed() -> void:
+	AudioManager.play_menu_confirm()
+	
 	var current_player: Statics.PlayerData = Game.get_current_player()
 	if not current_player:
 		return
@@ -554,7 +557,9 @@ func _build_slot(index: int) -> Button:
 	slot.add_theme_stylebox_override("focus", _slot_style(false, locked))
 
 	if not locked:
-		slot.pressed.connect(func() -> void: _select(index))
+		slot.pressed.connect(func() -> void: 
+			AudioManager.play_menu_select()
+			_select(index))
 
 	if not locked and char_data.texture_path != "":
 		var tex := TextureRect.new()

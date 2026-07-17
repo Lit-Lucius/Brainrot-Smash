@@ -22,6 +22,9 @@ var pause_menu_inst: PauseManager = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	
+	AudioManager.play_music(AudioManager.music_battle)
+	
 	if victory_label:
 		victory_label.hide()
 	# ── INSTANCIAR EL MENÚ DE PAUSA PRIMERO QUE TODO ─────────────────────
@@ -39,7 +42,6 @@ func _ready() -> void:
 			print("[Main] ¡Éxito cargando menú de pausa desde la ruta fija!")
 		else:
 			push_error("[Main] CRÍTICO: No se encontró el archivo 'pause_manager.tscn' en res://ui/")
-
 	if Game.players.is_empty():
 		Game.players.append(Statics.PlayerData.new(1, "Player_1"))
 		Game.players.append(Statics.PlayerData.new(2, "Dummy_2")) 

@@ -1,15 +1,18 @@
 [gd_scene format=3 uid="uid://cqqgvuita1b7v"]
 
 [ext_resource type="PackedScene" uid="uid://bf6i4yl05rqly" path="res://scenes/player.tscn" id="1_tj67l"]
-[ext_resource type="Texture2D" uid="uid://d2lxx7wb0vhuc" path="res://Animaciones/Tralalero/Tralalero Idle.png" id="2_kben1"]
+[ext_resource type="Texture2D" uid="uid://cauhb6fpb3h1b" path="res://Animaciones/Tralalero/Tralalero Idle.png" id="2_kben1"]
+[ext_resource type="AudioStream" uid="uid://ftklbyr4ohb7" path="res://Sonidos/Recibir daño/Recibir daño (tralalero).mp3" id="3_1qi5i"]
 [ext_resource type="Texture2D" uid="uid://dn72yjfv6ap3k" path="res://assets/TungTungSahur/TTS Attack.png" id="3_bhqef"]
+[ext_resource type="AudioStream" uid="uid://dknfpxt2rx63g" path="res://Sonidos/Golpes/Puño fuerte (capuccino quizas).mp3" id="4_jocyh"]
 [ext_resource type="Texture2D" uid="uid://bllvoalwdcdhu" path="res://assets/TungTungSahur/TTS Jump.png" id="4_r1bh2"]
 [ext_resource type="Texture2D" uid="uid://cigm5puw2fpdl" path="res://assets/TungTungSahur/TTS Idle.png" id="5_1qi5i"]
+[ext_resource type="AudioStream" uid="uid://sc828mndmijt" path="res://Sonidos/Golpes/Golpe seco (TTS quizas).mp3" id="5_i4uwi"]
 [ext_resource type="Texture2D" uid="uid://bb1n1s1vxvi5l" path="res://assets/TungTungSahur/TTS Run-Walk.png" id="6_jocyh"]
-[ext_resource type="Texture2D" uid="uid://gqwfa0qfcriy" path="res://Animaciones/Tralalero/Tralalero Jump.png" id="7_i4uwi"]
-[ext_resource type="Texture2D" uid="uid://cxw42harw3iwr" path="res://Animaciones/Tralalero/Tralalero Attack.png" id="8_ojtqv"]
-[ext_resource type="Texture2D" uid="uid://cg72ujregnfah" path="res://Animaciones/Tralalero/Tralalero Walk.png" id="9_hyocx"]
-[ext_resource type="Texture2D" uid="uid://cjfh1wm6mn30s" path="res://Animaciones/Tralalero/Tralalero Special Attack.png" id="10_dgx58"]
+[ext_resource type="Texture2D" uid="uid://c7epupfnlchh" path="res://Animaciones/Tralalero/Tralalero Jump.png" id="7_i4uwi"]
+[ext_resource type="Texture2D" uid="uid://bdx2hjiygpsm" path="res://Animaciones/Tralalero/Tralalero Attack.png" id="8_ojtqv"]
+[ext_resource type="Texture2D" uid="uid://ur2qk1bulfly" path="res://Animaciones/Tralalero/Tralalero Walk.png" id="9_hyocx"]
+[ext_resource type="Texture2D" uid="uid://ctnioqso6m4py" path="res://Animaciones/Tralalero/Tralalero Special Attack.png" id="10_dgx58"]
 [ext_resource type="Script" uid="uid://dbfn3xtvnhbol" path="res://characters/Tralalero.gd" id="20_script"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jk4uk"]
@@ -865,7 +868,7 @@ tracks/3/keys = {
 
 [sub_resource type="Animation" id="Animation_7uhv4"]
 resource_name = "Special Attack (Jumping spin)"
-length = 1.2
+length = 0.8
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -909,7 +912,7 @@ tracks/3/path = NodePath("Sprite2D:frame")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8, 1),
+"times": PackedFloat32Array(0, 0.2, 0.3, 0.4, 0.5, 0.6666667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [2, 3, 4, 5, 6, 7]
@@ -962,6 +965,9 @@ height = 100.0
 
 [node name="Player" unique_id=787759944 instance=ExtResource("1_tj67l")]
 script = ExtResource("20_script")
+sfx_damage = ExtResource("3_1qi5i")
+sfx_attack_normal = ExtResource("4_jocyh")
+sfx_attack_special = ExtResource("5_i4uwi")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1591380935]
 position = Vector2(-2, 3)

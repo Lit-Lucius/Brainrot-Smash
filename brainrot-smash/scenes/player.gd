@@ -1,6 +1,13 @@
 extends CharacterBody2D
 class_name Player
 
+@onready var sfx_player: AudioStreamPlayer2D = $SFXPlayer
+
+@export var sfx_damage: AudioStream
+@export var sfx_charge: AudioStream
+@export var sfx_attack_normal: AudioStream
+@export var sfx_attack_special: AudioStream
+
 # =============================================================================
 # --- SEÑALES E INTERFAZ (UI) ---
 # =============================================================================
@@ -242,8 +249,13 @@ func ejecutar_ataque_especial() -> void:
 		charge_time = 0.0
 		velocity.x = 0 
 		
-		# En lugar de reproducirla localmente, la mandamos por red a todos:
+    # Sincroniza la animación en red (Arregla el bug visual)
 		send_attack_rpc.rpc(anim_carga_especial, "special_charge", 0)
+		
+		# Sincroniza el sonido de carga de tu compañero
+		if has_method("play_charge_sound_rpc"):
+			play_charge_sound_rpc.rpc()
+			
 		return
 
 	if is_charging:
@@ -266,6 +278,12 @@ func send_attack_rpc(anim_name: String, tipo: String, damage_amount: int):
 	is_attacking = true
 	damage_for_current_attack = damage_amount
 	play_if_exists(anim_name)
+	
+	if sfx_player:
+		var sonido := sfx_attack_normal if tipo == "normal" else sfx_attack_special
+		if sonido:
+			sfx_player.stream = sonido
+			sfx_player.play()
 
 	# Si es el inicio de la carga, salimos sin apagar 'is_attacking' para que
 	# el personaje se quede congelado en la pose de carga en todas las pantallas.
@@ -313,6 +331,11 @@ func apply_hit_effects(knockback: Vector2) -> void:
 	is_attacking = false 
 	is_charging = false
 	
+	if sfx_player and sfx_damage:
+		sfx_player.stream = sfx_damage
+		sfx_player.play()
+	
+	# Flash visual de daño en shader/modulate.
 	if sprite: sprite.modulate = Color(2, 0.3, 0.3, 1)
 	await get_tree().create_timer(0.2).timeout 
 	if sprite: sprite.modulate = Color.WHITE 
@@ -465,6 +488,13 @@ func _request_apply_damage(target_path: NodePath, amount: int, attacker_pos: Vec
 	var target := get_node_or_null(target_path)
 	if target and target.has_method("receive_damage"):
 		target.receive_damage(amount, attacker_pos)
+		
+#Sonidos de golpe
+@rpc("any_peer", "call_local", "reliable")
+func play_charge_sound_rpc() -> void:
+	if sfx_player and sfx_charge:
+		sfx_player.stream = sfx_charge
+		sfx_player.play()
 
 
 func preview_hit() -> void:

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://mk0tu2itkfw4"
+path="res://.godot/imported/Daño humano (adan).mp3-6cc810f96cfa1ea3dd8d68fee7137c45.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Golpes/Daño humano (adan).mp3"
+dest_files=["res://.godot/imported/Daño humano (adan).mp3-6cc810f96cfa1ea3dd8d68fee7137c45.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

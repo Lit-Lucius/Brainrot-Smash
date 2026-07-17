@@ -8,6 +8,7 @@ extends Control
 @onready var rich_text: RichTextLabel = $"MarginContainer2/VBoxContainer/MarginContainer/Control/MarginContainer2_VBoxContainer_MarginContainer_Panel#PanelContainer/MarginContainer2_VBoxContainer_MarginContainer_Panel#PanelContainer"
 
 func _ready() -> void:
+	AudioManager.play_music(AudioManager.music_character_select)
 	# 1. Conectar botón de regreso
 	back_button.pressed.connect(func() -> void: 
 		get_tree().change_scene_to_file("res://ui/main_menu.tscn")
@@ -92,3 +93,7 @@ func _apply_visual_style() -> void:
 		"[font_size=14][color=#66668a]Desarrollado con Godot Engine 4[/color][/font_size]\n" +
 		"[/center]"
 	)
+
+
+func _on_back_button_pressed() -> void:
+	AudioManager.play_menu_select()

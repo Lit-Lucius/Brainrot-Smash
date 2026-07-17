@@ -10,6 +10,7 @@ var player: Statics.PlayerData
 
 
 func _ready() -> void:
+	AudioManager.play_music(AudioManager.music_lobby)
 	role_label.visible = Game.use_roles
 	Game.player_updated.connect(_handle_player_updated)
 	update()
@@ -32,3 +33,7 @@ func update() -> void:
 func _handle_player_updated(id: int) -> void:
 	if player and player.id == id:
 		update()
+
+
+func _on_back_button_pressed() -> void:
+	AudioManager.play_menu_select()

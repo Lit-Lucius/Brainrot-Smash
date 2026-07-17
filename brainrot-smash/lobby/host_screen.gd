@@ -13,6 +13,7 @@ extends Control
 @onready var player_label: Label = $"MarginContainer2/VBoxContainer/MarginContainer/Control/MarginContainer2_VBoxContainer_MarginContainer_Panel#PanelContainer/Panel_MarginContainer2_VBoxContainer_MarginContainer_Panel_MarginContainer2_VBoxContainer_MarginContainer_Panel#PanelContainer#MarginContainer/VBoxContainer/HBoxContainer/Label"
 
 func _ready() -> void:
+	AudioManager.play_music(AudioManager.music_lobby)
 	# 1. Configuración de datos iniciales
 	player_name.text = OS.get_environment("USERNAME") + (str(randi() % 1000) if OS.has_feature("editor") else "")
 	player_name.caret_column = player_name.text.length()
@@ -135,3 +136,11 @@ func _apply_visual_style() -> void:
 	# Ajustar el mensaje de error para que combine con el estilo
 	error_label.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3)) # Rojo brillante de advertencia
 	error_label.add_theme_font_size_override("font_size", 13)
+
+
+func _on_back_button_pressed() -> void:
+	AudioManager.play_menu_select()
+
+
+func _on_host_button_pressed() -> void:
+	AudioManager.play_menu_select()

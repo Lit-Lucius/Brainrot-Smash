@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b6ufwy7kuvuub"
+path="res://.godot/imported/Daño humano (popeye).mp3-1cc4d6b8a1ed3587daa9814f179721fa.mp3str"
+
+[deps]
+
+source_file="res://Sonidos/Golpes/Daño humano (popeye).mp3"
+dest_files=["res://.godot/imported/Daño humano (popeye).mp3-1cc4d6b8a1ed3587daa9814f179721fa.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
