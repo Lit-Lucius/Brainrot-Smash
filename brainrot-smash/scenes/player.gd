@@ -249,7 +249,7 @@ func ejecutar_ataque_especial() -> void:
 		charge_time = 0.0
 		velocity.x = 0 
 		
-    # Sincroniza la animación en red (Arregla el bug visual)
+	# Sincroniza la animación en red (Arregla el bug visual)
 		send_attack_rpc.rpc(anim_carga_especial, "special_charge", 0)
 		
 		# Sincroniza el sonido de carga de tu compañero
