@@ -16,11 +16,22 @@ theme_type_variation = &"Zero"
 layout_mode = 2
 bbcode_enabled = true
 text = "[center]
-[b]Lobby[/b]
-Elías Zelada
-[/center]"
+[font_size=32][color=#FFD700]Lobby[/color][/font_size]
+[font_size=20]Elías Zelada[/font_size]
+[/center]
 
-[node name="LobbyPlayer" parent="." index="1" unique_id=1117288705]
-offset_right = 200.0
+[center]
+[font_size=32][color=#FFD700]Music and sounds[/color][/font_size]
+[font_size=20]Universfield and freesound_community[/font_size]
+[/center]
+
+[center]
+[font_size=32][color=#FFD700]Animations design and game design[/color][/font_size]
+[font_size=20]Benjamin Silva
+Renato Nuñez
+Luciano Tapia[/font_size]
+[/center]"
+scroll_following = true
+scroll_following_visible_characters = true
 
 [connection signal="pressed" from="MarginContainer2/VBoxContainer/Panel/BackButton" to="." method="_on_back_button_pressed"]

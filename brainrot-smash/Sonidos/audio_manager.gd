@@ -13,6 +13,7 @@ extends Node
 func _ready() -> void:
 	add_child(ui_player)
 	add_child(music_player)
+	music_player.volume_db = -20.0  
 
 func play_menu_select() -> void:
 	ui_player.stream = sfx_menu_select
