@@ -12,6 +12,9 @@ var tutorial_steps: Array[Dictionary] = [
 	{
 		"title": "BIENVENIDO A SMASH BRAINROT",
 		"desc": "¡Aquí aprenderás las bases de la locura y el meme dominador!"
+	},{
+		"title": "MENÚ DE PAUSA",
+		"desc": "Antes que nada, si surge cualquier inconveniente mientras juegas, puedes solicitar o aceptar una pausa con la tecla [font_size=18][color=#ffd91a][b]P[/b][/color][/font_size]"
 	},
 	{
 		"title": "¿CÓMO FUNCIONA EL DAÑO?",
@@ -19,19 +22,19 @@ var tutorial_steps: Array[Dictionary] = [
 	},
 	{
 		"title": "MOVIMIENTO BÁSICO",
-		"desc": "Usa las teclas [color=#ffd91a][b]A y D[/b][/color] (o flechas) para moverte a la izquierda y derecha.\nPresiona [color=#ffd91a][b]W[/b][/color] (o flecha arriba) para saltar."
+		"desc": "Usa las teclas [color=#ffd91a][b]A y D[/b][/color] para moverte a la izquierda y derecha.\nPresiona [color=#ffd91a][b]W[/b][/color] para saltar."
 	},
 	{
 		"title": "MOVIMIENTO BÁSICO",
-		"desc": "Prueba también presionar [color=#ffd91a][b]S[/b][/color] (o flecha abajo) sobre una plataforma para [color=#ffd91a][b]bajar[/b][/color] de ella."
+		"desc": "Prueba también presionar [color=#ffd91a][b]S[/b][/color] sobre una plataforma para [color=#ffd91a][b]bajar[/b][/color] de ella."
 	},
 	{
 		"title": "ATAQUE BÁSICO",
-		"desc": "Presiona [color=#ffd91a][b]la tecla J [/b][/color] para golpear.\nPuedes presionar el botón repetidamente para hacer un combo de hasta [color=#ffd91a][b]3 golpes[/b][/color]."
+		"desc": "Presiona la tecla [color=#ffd91a][b]J[/b][/color] para golpear.\nPuedes presionar el botón repetidamente para hacer un combo de hasta [color=#ffd91a][b]3 golpes[/b][/color]."
 	},
 	{
 		"title": "ATAQUES ESPECIALES",
-		"desc": "Presiona [color=#ffd91a][b]la tecla K[/b][/color] (o botón de especial).\nLos ataques especiales definen tu personaje y, mientras [color=#ffd91a][b]más tiempo[/b][/color] los cargues, más daño hacen."
+		"desc": "Presiona la tecla [color=#ffd91a][b]K[/b][/color].\nLos ataques especiales definen tu personaje y, mientras [color=#ffd91a][b]más tiempo[/b][/color] los cargues, más daño hacen."
 	},
 	{
 		"title": "¿CÓMO SE GANA?",
