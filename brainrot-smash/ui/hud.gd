@@ -181,17 +181,21 @@ func _build_player_panel(parent: Control, data: Statics.PlayerData,
 	_panels[data.id] = {"pct": pct, "icons": icons, "color": color}
 
 
-func _make_stock_dot(color: Color) -> Panel:
+func _make_stock_dot(color: Color) -> TextureRect:
 	var SIZE := 20
-	var s := StyleBoxFlat.new()
-	s.bg_color = color
-	s.set_corner_radius_all(SIZE)
-	s.shadow_color = Color(0, 0, 0, 0.5)
-	s.shadow_size   = 3
-	var dot := Panel.new()
-	dot.custom_minimum_size = Vector2(SIZE, SIZE)
-	dot.add_theme_stylebox_override("panel", s)
-	return dot
+	var icon := TextureRect.new()
+	
+	# Godot requiere "res://" al principio de las rutas de los archivos
+	icon.texture = load("res://Fondo/Corazon.png") as Texture2D
+	
+	icon.custom_minimum_size = Vector2(SIZE, SIZE)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	
+	# Teñimos el corazón con el color del jugador
+	icon.self_modulate = color
+	
+	return icon
 
 
 # ─────────────────────────────────────────────
@@ -232,18 +236,18 @@ func _on_damage_updated(new_damage: int, player_id: int) -> void:
 func _on_stocks_updated(new_stocks: int, player_id: int) -> void:
 	if not _panels.has(player_id):
 		return
+		
 	var icons: Array = _panels[player_id]["icons"]
 	var player_color: Color = _panels[player_id]["color"]
+	
 	for i in icons.size():
-		var s := StyleBoxFlat.new()
-		s.set_corner_radius_all(20)
-		# Si el índice del círculo es menor que la cantidad de vidas actuales, lo encendemos
 		if i < new_stocks:
-			s.bg_color    = player_color
-			s.shadow_color = Color(0, 0, 0, 0.5)
-			s.shadow_size   = 3
+			# Si tiene la vida, el corazón brilla con el color del jugador
+			icons[i].self_modulate = player_color
 		else:
-			s.bg_color = STOCK_EMPTY
-			# Opcional: quitamos la sombra a los círculos vacíos para que se vean planos
-			s.shadow_size = 0 
-		icons[i].add_theme_stylebox_override("panel", s)
+			# Si perdió la vida, el corazón se vuelve oscuro
+			icons[i].self_modulate = STOCK_EMPTY
+			
+			# Alternativa: Si prefieres que el corazón desaparezca por completo 
+			# en vez de quedarse oscuro, puedes borrar la línea de arriba y usar:
+			# icons[i].hide()
