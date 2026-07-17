@@ -47,3 +47,15 @@ offset_bottom = -4.0
 
 [node name="VictoryCamPoint" type="Marker2D" parent="." unique_id=1458675171]
 position = Vector2(571, 103)
+
+[node name="Background2" type="Sprite2D" parent="." unique_id=2142529785]
+z_index = -10
+position = Vector2(2220, 150)
+scale = Vector2(2.3824, 2.3824)
+texture = ExtResource("3_fondobg")
+
+[node name="Background3" type="Sprite2D" parent="." unique_id=2065059831]
+z_index = -10
+position = Vector2(-1049, 152)
+scale = Vector2(2.3824, 2.3824)
+texture = ExtResource("3_fondobg")
