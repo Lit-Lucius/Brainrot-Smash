@@ -237,11 +237,13 @@ func ejecutar_ataque_especial() -> void:
 
 	if not is_attacking and not is_charging:
 		is_charging = true
-		is_attacking = true 
+		# Eliminamos 'is_attacking = true' de aquí de forma directa local
+		# porque el RPC 'send_attack_rpc' ya se encargará de ponerlo en true para todos.
 		charge_time = 0.0
 		velocity.x = 0 
 		
-		play_if_exists(anim_carga_especial)
+		# En lugar de reproducirla localmente, la mandamos por red a todos:
+		send_attack_rpc.rpc(anim_carga_especial, "special_charge", 0)
 		return
 
 	if is_charging:
@@ -264,6 +266,11 @@ func send_attack_rpc(anim_name: String, tipo: String, damage_amount: int):
 	is_attacking = true
 	damage_for_current_attack = damage_amount
 	play_if_exists(anim_name)
+
+	# Si es el inicio de la carga, salimos sin apagar 'is_attacking' para que
+	# el personaje se quede congelado en la pose de carga en todas las pantallas.
+	if tipo == "special_charge":
+		return
 
 	if anim_player != null and anim_player.has_animation(anim_name):
 		await anim_player.animation_finished
@@ -387,9 +394,11 @@ func actualizar_visual_jugador() -> void:
 	else:
 		label.text = "Player " + str(player_id_net)
 		
+	# BLINDAJE CONTRA ANIMACIONES: Forzamos que se vuelva a mostrar por si la animación la ocultó
+	label.visible = true
+	label.modulate.a = 1.0  # Forzamos opacidad al 100%
+	
 	# ── ASIGNACIÓN FIJA POR ID DE JUGADOR (Idéntica al HUD) ──────────
-	# Si el ID de red es 1 (Servidor/Host), siempre es el Jugador 1 (Azul).
-	# Cualquier otro ID que se conecte será el Jugador 2 (Rojo).
 	if player_id_net == 1:
 		label.modulate = Color(0.27, 0.53, 1.0) # P1 - Azul definitivo
 	else:
