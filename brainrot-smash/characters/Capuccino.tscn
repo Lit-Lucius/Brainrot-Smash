@@ -4,6 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://g2g5njakrqdp" path="res://Animaciones/Capuccino/Capuccino Idle.png" id="2_rbi0b"]
 [ext_resource type="Texture2D" uid="uid://dlcfhcld3cdn8" path="res://Animaciones/Capuccino/Capuccino Jump.png" id="3_6k4ou"]
 [ext_resource type="AudioStream" uid="uid://b4i525yynhvxt" path="res://Sonidos/Recibir daño/Recibir daño (cualquier wea no humana).mp3" id="3_c4n0a"]
+[ext_resource type="AudioStream" uid="uid://dlgvrgd56i2xf" path="res://Sonidos/Carga de ataques/Carga 3.mp3" id="4_cu8ku"]
 [ext_resource type="Texture2D" uid="uid://c0j54yr006huh" path="res://Animaciones/Capuccino/Capuccino Attack.png" id="4_iup15"]
 [ext_resource type="AudioStream" uid="uid://bbb7ua1bl7vy2" path="res://Sonidos/Golpes/Golpe cortante (estoy escribiendo cualquier wea aksdjaksd).mp3" id="4_vrmmj"]
 [ext_resource type="Texture2D" uid="uid://6sn1pgik1rh7" path="res://Animaciones/Capuccino/Capuccino Walk.png" id="5_c4n0a"]
@@ -969,6 +970,7 @@ radius = 3.0
 [node name="Player" unique_id=787759944 instance=ExtResource("1_rfxqk")]
 script = ExtResource("20_script")
 sfx_damage = ExtResource("3_c4n0a")
+sfx_charge = ExtResource("4_cu8ku")
 sfx_attack_normal = ExtResource("4_vrmmj")
 sfx_attack_special = ExtResource("5_cu8ku")
 

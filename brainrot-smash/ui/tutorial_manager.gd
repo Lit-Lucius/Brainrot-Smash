@@ -27,11 +27,11 @@ var tutorial_steps: Array[Dictionary] = [
 	},
 	{
 		"title": "ATAQUE BÁSICO",
-		"desc": "Presiona [color=#ffd91a][b]Click Derecho[/b][/color] para golpear.\nPuedes presionar el botón repetidamente para hacer un combo de hasta [color=#ffd91a][b]3 golpes[/b][/color]."
+		"desc": "Presiona [color=#ffd91a][b]la tecla J [/b][/color] para golpear.\nPuedes presionar el botón repetidamente para hacer un combo de hasta [color=#ffd91a][b]3 golpes[/b][/color]."
 	},
 	{
 		"title": "ATAQUES ESPECIALES",
-		"desc": "Presiona [color=#ffd91a][b]Click Izquierdo[/b][/color] (o botón de especial).\nLos ataques especiales definen tu personaje y, mientras [color=#ffd91a][b]más tiempo[/b][/color] los cargues, más daño hacen."
+		"desc": "Presiona [color=#ffd91a][b]la tecla K[/b][/color] (o botón de especial).\nLos ataques especiales definen tu personaje y, mientras [color=#ffd91a][b]más tiempo[/b][/color] los cargues, más daño hacen."
 	},
 	{
 		"title": "¿CÓMO SE GANA?",
