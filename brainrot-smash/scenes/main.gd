@@ -95,8 +95,9 @@ func _input(event: InputEvent) -> void:
 		_handle_pause_request()
 
 func _handle_pause_request() -> void:
-	if victory_label and victory_label.visible:
-		print("[Main] ¡BLOQUEADO! No se puede pausar porque victory_label está VISIBLE.")
+	# Ahora comprobamos si el CanvasLayer principal está visible
+	if victory_ui and victory_ui.visible:
+		print("[Main] ¡BLOQUEADO! No se puede pausar porque victory_ui está VISIBLE.")
 		return
 
 	print("[Main] ¡Filtros pasados con éxito! Llamando al menú de pausa...")
