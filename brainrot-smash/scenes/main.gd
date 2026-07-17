@@ -15,7 +15,8 @@ var _players_respawning: Array[String] = []
 
 @onready var players: Node2D = $Players
 @onready var spawn_points: Node2D = $SpawnPoints
-@onready var victory_label: Label = $VictoryLabel
+@onready var victory_ui: CanvasLayer = $VictoryUI
+@onready var victory_label: Label = %VictoryLabel
 
 # ── VARIABLE NUEVA PARA GUARDAR LA INSTANCIA DE LA PAUSA ─────────────────
 var pause_menu_inst: PauseManager = null
@@ -25,8 +26,8 @@ func _ready() -> void:
 	
 	AudioManager.play_music(AudioManager.music_battle)
 	
-	if victory_label:
-		victory_label.hide()
+	if victory_ui:
+		victory_ui.hide()
 	# ── INSTANCIAR EL MENÚ DE PAUSA PRIMERO QUE TODO ─────────────────────
 	# Cargamos e instanciamos la escena de pausa creada en el paso anterior
 	if pause_menu_scene:
@@ -94,8 +95,9 @@ func _input(event: InputEvent) -> void:
 		_handle_pause_request()
 
 func _handle_pause_request() -> void:
-	if victory_label and victory_label.visible:
-		print("[Main] ¡BLOQUEADO! No se puede pausar porque victory_label está VISIBLE.")
+	# Ahora comprobamos si el CanvasLayer principal está visible
+	if victory_ui and victory_ui.visible:
+		print("[Main] ¡BLOQUEADO! No se puede pausar porque victory_ui está VISIBLE.")
 		return
 
 	print("[Main] ¡Filtros pasados con éxito! Llamando al menú de pausa...")
@@ -166,21 +168,37 @@ func player_eliminated(lost_player_id: String) -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func show_victory_screen(message: String) -> void:
-	# Si la pantalla de victoria aparece, cerramos el menú de pausa si estaba activo
 	if pause_menu_inst and pause_menu_inst.visible:
 		pause_menu_inst.force_resume()
 
 	var camera = get_tree().root.find_child("Camera2D", true, false)
-	var cam_point = get_node_or_null("VictoryCamPoint") # Tu Marker2D en main
+	var cam_point = get_node_or_null("VictoryCamPoint")
 	
 	if camera and cam_point:
 		camera.is_victory_mode = true
 		camera.victory_target = cam_point.global_position
 		camera.victory_zoom = 0.8 
 
-	if victory_label:
-		victory_label.text = message
-		victory_label.show()
+	if victory_ui and victory_label:
+		# ── Estilizar el Panel del Marco ────────────────────────────────────
+		var panel_container: PanelContainer = victory_ui.get_node("CenterContainer/PanelContainer")
+		var marco_style := StyleBoxFlat.new()
+		marco_style.bg_color = Color(0.08, 0.08, 0.15, 0.95) # Azul insignia profundo
+		marco_style.set_border_width_all(4)
+		marco_style.border_color = Color(1.0, 0.85, 0.1) # Dorado brillante
+		marco_style.set_corner_radius_all(12)
+		marco_style.shadow_color = Color(1.0, 0.85, 0.1, 0.25) # Aura dorada
+		marco_style.shadow_size = 15
+		panel_container.add_theme_stylebox_override("panel", marco_style)
+
+		# ── Estilizar el Texto de Victoria ─────────────────────────────────
+		victory_label.text = message.to_upper()
+		victory_label.add_theme_font_size_override("font_size", 24)
+		victory_label.add_theme_color_override("font_color", Color(1.0, 0.95, 0.8)) # Color crema premium
+		victory_label.add_theme_constant_override("outline_size", 6)
+		victory_label.add_theme_color_override("font_outline_color", Color(0.05, 0.05, 0.1, 1.0)) # Contorno ultra marcado
+
+		victory_ui.show()
 		
 	set_physics_process(false)
 	await get_tree().create_timer(4.0).timeout

@@ -72,7 +72,7 @@ func _apply_visual_style() -> void:
 	back_button.add_theme_font_size_override("font_size", 14)
 
 	# ── Formato de los Créditos (RichTextLabel) ──────────────────────────────
-	# Modificamos el texto por código para usar BBCode súper pulido con nuestra paleta
+	# Texto con roles del equipo y licencias de recursos externos
 	rich_text.text = (
 		"[center]\n" +
 		"[font_size=26][color=#ffd91a][b]SMASH BRAINROT[/b][/color][/font_size]\n" +
@@ -84,11 +84,15 @@ func _apply_visual_style() -> void:
 		"[font_size=18][color=#b0b0e6][b]DESARROLLO DE INTERFAZ & MENÚS[/b][/color][/font_size]\n" +
 		"[font_size=16]Benjamín Silva[/font_size]\n\n" +
 		
-		"[font_size=18][color=#b0b0e6][b]ARTE & ANIMACIÓN DE PERSONAJES[/b][/color][/font_size]\n" +
+		"[font_size=18][color=#b0b0e6][b]ARTE, ANIMACIÓN & IMPLEMENTACIÓN DE AUDIO[/b][/color][/font_size]\n" +
 		"[font_size=16]Luciano Tapia[/font_size]\n\n" +
 		
 		"[font_size=18][color=#b0b0e6][b]SISTEMA DE COMBATE & SINCRONIZACIÓN NETWORK[/b][/color][/font_size]\n" +
 		"[font_size=16]Renato Núñez[/font_size]\n\n" +
+		
+		"[font_size=18][color=#b0b0e6][b]RECURSOS EXTERNOS & AGRADECIMIENTOS[/b][/color][/font_size]\n" +
+		"[font_size=14][color=#a0a0c8]Gráficos del HUD:[/color] SunGraphica[/font_size]\n" +
+		"[font_size=14][color=#a0a0c8]Efectos de Sonido:[/color] freesound_community, DRAGON-STUDIO y Kuzu420[/font_size]\n\n" +
 		
 		"[font_size=14][color=#66668a]Desarrollado con Godot Engine 4[/color][/font_size]\n" +
 		"[/center]"
