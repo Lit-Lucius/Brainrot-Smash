@@ -26,7 +26,7 @@ func _ready() -> void:
 #  CONSTRUCCIÓN DE LA UI
 # ─────────────────────────────────────────────
 func _build_ui() -> void:
-	# Fondo oscuro de toda la barra
+	# Fondo oscuro de toda la barra (el que va de lado a lado en la pantalla)
 	var bg := ColorRect.new()
 	bg.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	bg.offset_top = -BAR_H
@@ -62,36 +62,29 @@ func _build_ui() -> void:
 func _build_player_panel(parent: Control, data: Statics.PlayerData,
 		color: Color, idx: int) -> void:
 
-	# ── Capa exterior: borde de color del jugador ──────────────────────────
-	var outer_s := StyleBoxFlat.new()
-	outer_s.bg_color = color
-	outer_s.set_corner_radius_all(13)
-	var outer := PanelContainer.new()
-	outer.custom_minimum_size = Vector2(PANEL_W, PANEL_H)
-	outer.add_theme_stylebox_override("panel", outer_s)
-	parent.add_child(outer)
+	# ── Fondo con la imagen Vida.png ────────────────────────────────────────
+	var bg_style := StyleBoxTexture.new()
+	bg_style.texture = load("res://Fondo/Vida.png") as Texture2D
+	
+	# Opcional: Si tu imagen "Vida.png" se estira feo en los bordes, descomenta 
+	# estas líneas y ajusta los valores para que funcione como un NinePatchRect:
+	# bg_style.texture_margin_left   = 10
+	# bg_style.texture_margin_right  = 10
+	# bg_style.texture_margin_top    = 10
+	# bg_style.texture_margin_bottom = 10
 
-	var borde := MarginContainer.new()
-	borde.add_theme_constant_override("margin_left",   3)
-	borde.add_theme_constant_override("margin_right",  3)
-	borde.add_theme_constant_override("margin_top",    3)
-	borde.add_theme_constant_override("margin_bottom", 3)
-	outer.add_child(borde)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(PANEL_W, PANEL_H)
+	panel.add_theme_stylebox_override("panel", bg_style)
+	parent.add_child(panel)
 
-	# ── Capa interior: fondo oscuro ────────────────────────────────────────
-	var inner_s := StyleBoxFlat.new()
-	inner_s.bg_color = Color(0.06, 0.06, 0.11)
-	inner_s.set_corner_radius_all(11)
-	var inner := PanelContainer.new()
-	inner.add_theme_stylebox_override("panel", inner_s)
-	borde.add_child(inner)
-
+	# Margen para que los elementos internos no choquen con los bordes de tu imagen
 	var margin := MarginContainer.new()
-	margin.add_theme_constant_override("margin_left",   11)
-	margin.add_theme_constant_override("margin_right",  11)
-	margin.add_theme_constant_override("margin_top",     8)
-	margin.add_theme_constant_override("margin_bottom",  8)
-	inner.add_child(margin)
+	margin.add_theme_constant_override("margin_left",   14)
+	margin.add_theme_constant_override("margin_right",  14)
+	margin.add_theme_constant_override("margin_top",    11)
+	margin.add_theme_constant_override("margin_bottom", 11)
+	panel.add_child(margin)
 
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -154,7 +147,7 @@ func _build_player_panel(parent: Control, data: Statics.PlayerData,
 	right.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(right)
 
-	# Número de daño (elemento principal, muy grande)
+	# Número de daño
 	var pct := Label.new()
 	pct.text = "0%"
 	pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -172,7 +165,6 @@ func _build_player_panel(parent: Control, data: Statics.PlayerData,
 	right.add_child(stock_row)
 
 	var icons: Array = []
-	# CAMBIO AQUÍ: Usamos Game.match_stocks en lugar de la constante fija MAX_STOCKS
 	for _i in Game.match_stocks:
 		var dot := _make_stock_dot(color)
 		stock_row.add_child(dot)
@@ -185,14 +177,10 @@ func _make_stock_dot(color: Color) -> TextureRect:
 	var SIZE := 20
 	var icon := TextureRect.new()
 	
-	# Godot requiere "res://" al principio de las rutas de los archivos
 	icon.texture = load("res://Fondo/Corazon.png") as Texture2D
-	
 	icon.custom_minimum_size = Vector2(SIZE, SIZE)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	
-	# Teñimos el corazón con el color del jugador
 	icon.self_modulate = color
 	
 	return icon
@@ -242,12 +230,6 @@ func _on_stocks_updated(new_stocks: int, player_id: int) -> void:
 	
 	for i in icons.size():
 		if i < new_stocks:
-			# Si tiene la vida, el corazón brilla con el color del jugador
 			icons[i].self_modulate = player_color
 		else:
-			# Si perdió la vida, el corazón se vuelve oscuro
 			icons[i].self_modulate = STOCK_EMPTY
-			
-			# Alternativa: Si prefieres que el corazón desaparezca por completo 
-			# en vez de quedarse oscuro, puedes borrar la línea de arriba y usar:
-			# icons[i].hide()
