@@ -22,11 +22,3 @@ Para jugar en red, una persona crea la partida y las demás se unen con su IP, e
 | J | Ataque normal |
 | K | Ataque especial |
 | P | Pausa |
-
-## Mi aporte
-
-- Animaciones de los personajes.
-- Incorporación de sonidos y gestor de audio.
-- Asignación de las teclas J y K a los ataques, arreglos de fondo y de animaciones, y miniaturas de personajes.
-
-Proyecto grupal.
